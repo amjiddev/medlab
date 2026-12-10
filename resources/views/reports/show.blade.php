@@ -491,22 +491,12 @@
 
         @endif
 
-        {{-- Report Title --}}
-        <div class="report-title">
-            LABORATORY TEST REPORT
-        </div>
-
         {{-- Patient Information --}}
         <div class="section-title">
             Patient Information
         </div>
 
         <div class="info-grid">
-
-            <div class="info-item">
-                <strong>Patient ID:</strong>
-                <span>{{ $visit->patient->patient_code ?? 'N/A' }}</span>
-            </div>
 
             <div class="info-item">
                 <strong>Patient Name:</strong>

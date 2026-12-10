@@ -165,11 +165,6 @@
 
     @endif
 
-    {{-- Report Title --}}
-    <div class="report-title">
-        LABORATORY TEST REPORT
-    </div>
-
     {{-- Patient Information --}}
     <div class="section-title">
         Patient Information
@@ -177,10 +172,6 @@
 
     <table class="info-table">
         <tr>
-            <td>
-                <strong>Patient ID:</strong>
-                {{ $visit->patient->patient_code ?? 'N/A' }}
-            </td>
             <td>
                 <strong>Patient Name:</strong>
                 {{ $visit->patient->name ?? 'N/A' }}
