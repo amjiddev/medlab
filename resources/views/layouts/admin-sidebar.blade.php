@@ -152,6 +152,96 @@
     }
 
     /*
+     * Pagination (Laravel's Tailwind pagination links, but this app
+     * does not load Tailwind CSS, so the w-5 h-5 SVG arrows and the
+     * flex/hidden utility classes did nothing and the prev/next
+     * chevrons rendered giant. This styles the pagination output
+     * on every admin list page (Test Management, Patients, etc.).
+     */
+    .pagination nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    /* The mobile-only duplicate Previous/Next block — the desktop
+       block below already has Previous, page numbers and Next. */
+    .pagination nav > div:first-child {
+        display: none;
+    }
+
+    .pagination nav > div:last-child {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .pagination nav p {
+        margin: 0;
+        color: #71838d;
+        font-size: 13px;
+    }
+
+    /* Prev/next chevron SVGs: keep them small icon size */
+    .pagination nav svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
+    /* Page-links pill */
+    .pagination nav .relative {
+        display: inline-flex;
+        align-items: stretch;
+        background: #fff;
+        border: 1px solid #dbe4e9;
+        border-radius: 7px;
+        overflow: hidden;
+    }
+
+    .pagination nav .relative a,
+    .pagination nav .relative span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 13px;
+        line-height: 1;
+        color: #263b48;
+        text-decoration: none;
+        border-right: 1px solid #edf1f4;
+    }
+
+    .pagination nav .relative > *:last-child {
+        border-right: none;
+    }
+
+    .pagination nav .relative a:hover {
+        background: #f0f7f8;
+        color: #087e8b;
+    }
+
+    /* Current page */
+    .pagination nav span[aria-current="page"] span {
+        background: #087e8b;
+        color: #fff;
+    }
+
+    /* Disabled Previous / Next */
+    .pagination nav span[aria-disabled="true"] {
+        opacity: 0.45;
+    }
+
+    /*
      * MOBILE ONLY (max-width: 800px):
      * The sidebar becomes a slim fixed icon rail on the left (64px).
      * Tapping the toggle button expands it to 250px with page names.
