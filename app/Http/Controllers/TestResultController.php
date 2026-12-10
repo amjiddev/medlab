@@ -410,6 +410,135 @@ class TestResultController extends Controller
     }
 
 
+    // Verify all unverified results of a test at once.
+    public function verifyAll($visitTestId)
+    {
+        $verification = DB::transaction(function () use ($visitTestId) {
+
+            $visitTest = PatientVisitTest::with([
+                'patientVisit.patient',
+                'test',
+            ])
+                ->lockForUpdate()
+                ->findOrFail($visitTestId);
+
+            $visit = $visitTest->patientVisit;
+
+            $results = $visitTest->results()
+                ->whereNull('verified_at')
+                ->whereNotNull('result_value')
+                ->where('result_value', '!=', '')
+                ->lockForUpdate()
+                ->get();
+
+            if ($results->isEmpty()) {
+                return [
+                    'response' => back()->with(
+                        'success',
+                        'All results are already verified.'
+                    ),
+                ];
+            }
+
+            foreach ($results as $result) {
+
+                // Verify result.
+                $result->update([
+                    'result_status' => 'verified',
+                    'verified_by' => auth()->id(),
+                    'verified_at' => now(),
+                ]);
+
+                // Activity log.
+                ActivityLogger::log(
+                    action: 'verified',
+                    module: 'Test Results',
+                    description: 'Test result verified: '
+                        . $result->parameter_name
+                        . ' for patient: '
+                        . $visit->patient->name,
+                    oldValues: [
+                        'result_status' => 'pending',
+                        'verified_by' => null,
+                        'verified_at' => null,
+                    ],
+                    newValues: [
+                        'result_id' => $result->id,
+                        'visit_test_id' => $visitTest->id,
+                        'visit_id' => $visit->id,
+                        'visit_code' => $visit->visit_code,
+                        'patient_id' => $visit->patient_id,
+                        'patient_name' => $visit->patient->name,
+                        'test_name' => $visitTest->test->name,
+                        'parameter_name' => $result->parameter_name,
+                        'result_value' => $result->result_value,
+                        'unit' => $result->unit,
+                        'reference_range' => $result->reference_range,
+                        'verified_by' => auth()->id(),
+                        'verified_at' => $result->verified_at,
+                        'result_status' => 'verified',
+                    ]
+                );
+            }
+
+            // Check whether all results of this test are verified.
+            $allResultsVerified = $visitTest->results()
+                ->whereNull('verified_at')
+                ->doesntExist();
+
+            if (!$allResultsVerified) {
+                return [
+                    'response' => null,
+                    'visit_id' => null,
+                ];
+            }
+
+            // Mark test as completed.
+            $visitTest->update([
+                'status' => 'completed',
+            ]);
+
+            // Check whether all tests of this visit are completed.
+            $allTestsCompleted = $visit->visitTests()
+                ->where('status', '!=', 'completed')
+                ->doesntExist();
+
+            if ($allTestsCompleted) {
+
+                $visit->update([
+                    'visit_status' => 'completed',
+                ]);
+
+                return [
+                    'response' => null,
+                    'visit_id' => $visit->id,
+                ];
+            }
+
+            return [
+                'response' => null,
+                'visit_id' => null,
+            ];
+        });
+
+        if ($verification['response'] !== null) {
+            return $verification['response'];
+        }
+
+        // Send email when all tests of the visit are completed.
+        if (!empty($verification['visit_id'])) {
+            $this->sendReportReadyNotification(
+                $verification['visit_id']
+            );
+        }
+
+        return back()->with(
+            'success',
+            'All results verified successfully.'
+        );
+    }
+
+
     // Delete a registered test and its associated result parameters.
     public function destroy($visitTestId)
     {

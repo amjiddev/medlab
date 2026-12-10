@@ -131,6 +131,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/results/entry/{id}/verify', [TestResultController::class, 'verify'])
         ->name('results.verify');
 
+    Route::post('/results/{visitTestId}/verify-all', [TestResultController::class, 'verifyAll'])
+        ->name('results.verifyAll');
+
     Route::delete('/results/{visitTestId}', [TestResultController::class, 'destroy'])
         ->name('results.destroy');
 

@@ -313,6 +313,45 @@
             margin-top: 7px;
         }
 
+        /* Single-line result detail */
+
+        .result-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .result-line .verified-text {
+            color: #167044;
+            font-weight: bold;
+        }
+
+        /* Single Verify All button at the end */
+
+        .verify-all-panel {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .verify-all-btn {
+            background: #197b83;
+            color: white;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .verify-all-btn:hover {
+            background: #14666d;
+        }
+
         /* Horizontal Scroll On Smaller Screens */
 
         .parameter-scroll {
@@ -608,18 +647,6 @@
                                             Edit
                                         </a>
 
-                                        <form
-                                            method="POST"
-                                            action="{{ route('results.verify', $existingResult->id) }}"
-                                            onsubmit="return confirm('Are you sure you want to verify this result?')"
-                                        >
-                                            @csrf
-
-                                            <button type="submit" class="verify-btn">
-                                                Verify
-                                            </button>
-                                        </form>
-
                                     </div>
 
                                 @else
@@ -719,82 +746,62 @@
 
             <div class="result-row">
 
-                <div>
+                <div class="result-line">
 
                     <strong>
                         {{ $result->parameter_name }}
                     </strong>
 
-                    <p style="margin-top:6px;color:#64748b;">
-
+                    <span>
                         Result:
                         {{ $result->result_value ?? 'Not entered' }}
                         {{ $result->unit }}
-
-                    </p>
+                    </span>
 
                     @if($result->reference_range)
 
-                        <p class="reference-note">
+                        <span>
                             Reference Range:
                             {{ $result->reference_range }}
-                        </p>
+                        </span>
 
                     @endif
 
                     @if($result->remarks)
 
-                        <p class="reference-note">
+                        <span>
                             Remarks: {{ $result->remarks }}
-                        </p>
+                        </span>
 
                     @endif
 
-                    <small>
+                    <span>
                         Status:
                         {{ ucfirst($result->result_status ?? 'Pending') }}
-                    </small>
+                    </span>
 
                     @if($result->verified_at)
 
-                        <p class="verified-note">
+                        <span class="verified-text">
                             Verified on:
                             {{ $result->verified_at->format('d M Y, h:i A') }}
-                        </p>
-
-                    @endif
-
-                </div>
-
-                <div class="actions">
-
-                    @if(!$result->verified_at)
-
-                        <a href="{{ route('results.edit', $result->id) }}">
-                            Edit
-                        </a>
-
-                        <form
-                            method="POST"
-                            action="{{ route('results.verify', $result->id) }}"
-                            onsubmit="return confirm('Are you sure you want to verify this result?')"
-                        >
-                            @csrf
-
-                            <button type="submit" class="verify-btn">
-                                Verify
-                            </button>
-                        </form>
-
-                    @else
-
-                        <span class="verified">
-                            Verified
                         </span>
 
                     @endif
 
                 </div>
+
+                @if(!$result->verified_at)
+
+                    <div class="actions">
+
+                        <a href="{{ route('results.edit', $result->id) }}">
+                            Edit
+                        </a>
+
+                    </div>
+
+                @endif
 
             </div>
 
@@ -807,6 +814,27 @@
         @endforelse
 
     </div>
+
+    <!-- Verify All Results -->
+    @if($visitTest->results->whereNull('verified_at')->count() > 0)
+
+        <div class="panel verify-all-panel">
+
+            <form
+                method="POST"
+                action="{{ route('results.verifyAll', $visitTest->id) }}"
+                onsubmit="return confirm('Are you sure you want to verify all results?')"
+            >
+                @csrf
+
+                <button type="submit" class="verify-all-btn">
+                    Verify All Results
+                </button>
+            </form>
+
+        </div>
+
+    @endif
 
 </div>
 
