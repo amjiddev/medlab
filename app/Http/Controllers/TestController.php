@@ -58,6 +58,12 @@ class TestController extends Controller
     {
         $search = $request->input('search');
 
+        $perPage = (int) $request->input('per_page', 10);
+
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
         $tests = Test::with('parameters')
             ->when($search, function ($query, $search) {
 
@@ -77,12 +83,13 @@ class TestController extends Controller
                 });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('tests.index', compact(
             'tests',
-            'search'
+            'search',
+            'perPage'
         ));
     }
 

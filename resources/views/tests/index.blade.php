@@ -362,6 +362,95 @@
             margin-top: 20px;
         }
 
+        /* List header with per-page selector (top right) */
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .list-header h3 {
+            margin-bottom: 0;
+        }
+
+        .per-page-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #71838d;
+            margin-left: auto;
+        }
+
+        .per-page-form select {
+            padding: 9px 10px;
+            border: 1px solid #dbe4e9;
+            border-radius: 7px;
+            font-size: 13px;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* Custom pagination: Previous / 1 2 3 / Next, bottom right */
+
+        .medlab-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .pagination-showing {
+            color: #71838d;
+        }
+
+        .pagination-pages {
+            display: inline-flex;
+            align-items: stretch;
+            background: #fff;
+            border: 1px solid #dbe4e9;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-left: auto;
+        }
+
+        .pagination-pages .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 0 12px;
+            color: #263b48;
+            text-decoration: none;
+            border-right: 1px solid #edf1f4;
+            white-space: nowrap;
+        }
+
+        .pagination-pages .page-link:last-child {
+            border-right: none;
+        }
+
+        .pagination-pages a.page-link:hover {
+            background: #f0f7f8;
+            color: #087e8b;
+        }
+
+        .pagination-pages .page-link.current {
+            background: #087e8b;
+            color: #fff;
+        }
+
+        .pagination-pages .page-link.disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
         /* Responsive */
 
         @media(max-width: 1100px) {
@@ -679,13 +768,35 @@
 
         <section class="card">
 
-            <h3>All Laboratory Tests</h3>
+            <div class="list-header">
+                <h3>All Laboratory Tests</h3>
+
+                <form
+                    action="{{ route('tests.index') }}"
+                    method="GET"
+                    class="per-page-form"
+                >
+                    @if($search ?? '')
+                        <input type="hidden" name="search" value="{{ $search }}">
+                    @endif
+
+                    <label for="per_page">Per page</label>
+
+                    <select name="per_page" id="per_page" onchange="this.form.submit()">
+                        @foreach([10, 25, 50, 100] as $option)
+                            <option value="{{ $option }}" {{ ($perPage ?? 10) == $option ? 'selected' : '' }}>{{ $option }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
 
             <form
                 action="{{ route('tests.index') }}"
                 method="GET"
                 class="search-form"
             >
+
+                <input type="hidden" name="per_page" value="{{ $perPage ?? 10 }}">
 
                 <input
                     type="text"
@@ -840,7 +951,7 @@
             </div>
 
             <div class="pagination">
-                {{ $tests->links() }}
+                {{ $tests->links('vendor.pagination.medlab') }}
             </div>
 
         </section>
