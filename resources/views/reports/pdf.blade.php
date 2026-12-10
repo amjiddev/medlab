@@ -211,23 +211,9 @@
 
         <tr>
             <td>
-                <strong>Registration Date:</strong>
-                {{ $visit->registration_date
-                    ? \Carbon\Carbon::parse($visit->registration_date)->format('d M Y')
-                    : 'N/A' }}
-            </td>
-            <td>
                 <strong>Report Date:</strong>
                 {{ now()->format('d M Y') }}
             </td>
-        </tr>
-
-        <tr>
-            <td>
-                <strong>Report Status:</strong>
-                <span class="verified">Verified</span>
-            </td>
-            <td></td>
         </tr>
     </table>
 
@@ -280,35 +266,12 @@
             </tbody>
         </table>
 
-        <p>
-            <strong>Verified By:</strong>
-            {{ $visitTest->results->first()?->verifier?->name ?? 'Authorized Lab Staff' }}
-        </p>
-
     @endforeach
-
-    {{-- Authorized Signature --}}
-    <div class="signature">
-
-        <div class="signature-line">
-
-            <strong>
-                {{ $settings['authorized_signature'] ?? 'Authorized Person' }}
-            </strong>
-
-            <br>
-
-            Authorized Signature
-
-        </div>
-
-    </div>
 
     {{-- Report Footer --}}
     <div class="footer">
 
         <p>
-            This is a computer-generated laboratory report.
             Please contact the laboratory for any clarification.
         </p>
 

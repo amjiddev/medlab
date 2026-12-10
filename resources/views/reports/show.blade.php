@@ -534,15 +534,6 @@
             </div>
 
             <div class="info-item">
-                <strong>Registration:</strong>
-                <span>
-                    {{ $visit->registration_date
-                        ? \Carbon\Carbon::parse($visit->registration_date)->format('d M Y')
-                        : 'N/A' }}
-                </span>
-            </div>
-
-            <div class="info-item">
                 <strong>Report Date:</strong>
                 <span>{{ now()->format('d M Y') }}</span>
             </div>
@@ -607,40 +598,7 @@
 
             </table>
 
-            <p class="verification">
-                Verified by:
-                {{ $visitTest->results->first()?->verifier?->name ?? 'Authorized Lab Staff' }}
-            </p>
-
         @endforeach
-
-        {{-- Report Footer --}}
-        <div class="footer">
-
-            <div>
-                <p>
-                    <strong>Report Status:</strong>
-                    Verified
-                </p>
-
-                <p>
-                    Computer-generated laboratory report.
-                </p>
-            </div>
-
-            <div class="signature">
-
-                <strong>
-                    {{ $settings['authorized_signature'] ?? 'Authorized Person' }}
-                </strong>
-
-                <p>
-                    Authorized Signature
-                </p>
-
-            </div>
-
-        </div>
 
         @if(!empty($settings['report_footer']))
             <div class="footer-message">
