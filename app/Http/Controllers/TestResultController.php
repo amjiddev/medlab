@@ -196,6 +196,140 @@ class TestResultController extends Controller
     }
 
 
+    // Save results for all pending parameters of a test at once.
+    public function storeAll(Request $request, $visitTestId)
+    {
+        $validated = $request->validate([
+            'results' => ['nullable', 'array'],
+            'results.*.result_value' => ['nullable', 'string', 'max:255'],
+            'results.*.remarks' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $savedCount = DB::transaction(function () use ($validated, $visitTestId) {
+
+            $visitTest = PatientVisitTest::with([
+                'patientVisit.patient',
+                'test.parameters',
+            ])
+                ->lockForUpdate()
+                ->findOrFail($visitTestId);
+
+            $patient = $visitTest->patientVisit->patient;
+
+            $gender = strtolower(trim(
+                $patient->gender ?? $patient->sex ?? ''
+            ));
+
+            $saved = 0;
+
+            foreach ($validated['results'] ?? [] as $parameterId => $input) {
+
+                $resultValue = trim($input['result_value'] ?? '');
+
+                if ($resultValue === '') {
+                    continue;
+                }
+
+                // Confirm that the parameter belongs to this test.
+                $parameter = $visitTest->test->parameters()
+                    ->where('id', $parameterId)
+                    ->first();
+
+                if (!$parameter) {
+                    continue;
+                }
+
+                // Skip parameters that already have a result.
+                $existingResult = $visitTest->results()
+                    ->where('parameter_name', $parameter->parameter)
+                    ->first();
+
+                if ($existingResult) {
+                    continue;
+                }
+
+                if (in_array($gender, ['female', 'f'])) {
+
+                    $referenceRange = $parameter->nr_female;
+
+                } elseif (in_array($gender, ['male', 'm'])) {
+
+                    $referenceRange = $parameter->nr_male;
+
+                } else {
+
+                    $referenceRange = 'Male: '
+                        . ($parameter->nr_male ?: 'N/A')
+                        . ' | Female: '
+                        . ($parameter->nr_female ?: 'N/A');
+                }
+
+                $data = [
+                    'parameter_name' => $parameter->parameter,
+                    'result_value' => $resultValue,
+                    'unit' => $parameter->unit,
+                    'reference_range' => $referenceRange,
+                    'remarks' => $input['remarks'] ?? null,
+                    'result_status' => 'pending',
+                ];
+
+                $result = $visitTest->results()->create($data);
+
+                // Activity log.
+                ActivityLogger::log(
+                    action: 'created',
+                    module: 'Test Results',
+                    description: 'New test result parameter added: '
+                        . $result->parameter_name
+                        . ' for patient: '
+                        . $patient->name,
+                    newValues: [
+                        'result_id' => $result->id,
+                        'visit_test_id' => $visitTest->id,
+                        'visit_id' => $visitTest->patient_visit_id,
+                        'visit_code' => $visitTest->patientVisit->visit_code,
+                        'patient_id' => $visitTest->patientVisit->patient_id,
+                        'patient_name' => $patient->name,
+                        'test_name' => $visitTest->test->name,
+                        'parameter_name' => $result->parameter_name,
+                        'result_value' => $result->result_value,
+                        'unit' => $result->unit,
+                        'reference_range' => $result->reference_range,
+                        'result_status' => $result->result_status,
+                    ]
+                );
+
+                $saved++;
+            }
+
+            if ($saved > 0) {
+
+                // Update test status.
+                $visitTest->update([
+                    'status' => 'processing',
+                ]);
+
+                // Update patient visit status.
+                $visitTest->patientVisit->update([
+                    'visit_status' => 'processing',
+                ]);
+            }
+
+            return $saved;
+        });
+
+        if ($savedCount === 0) {
+            return back()->withErrors([
+                'result_value' => 'Enter at least one result value before saving.',
+            ]);
+        }
+
+        return redirect()
+            ->route('results.create', $visitTestId)
+            ->with('success', 'All results saved successfully.');
+    }
+
+
     // Show existing result for editing.
     public function edit($id)
     {

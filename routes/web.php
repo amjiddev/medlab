@@ -122,6 +122,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/results/{visitTestId}', [TestResultController::class, 'store'])
         ->name('results.store');
 
+    Route::post('/results/{visitTestId}/store-all', [TestResultController::class, 'storeAll'])
+        ->name('results.storeAll');
+
     Route::get('/results/entry/{id}/edit', [TestResultController::class, 'edit'])
         ->name('results.edit');
 

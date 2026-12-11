@@ -199,6 +199,45 @@
             background: #14666d;
         }
 
+        .save-all-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .save-all-btn {
+            background: #197b83;
+            color: white;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .save-all-btn:hover {
+            background: #14666d;
+        }
+
+        a.edit-btn {
+            display: inline-block;
+            background: #e6f2f3;
+            color: #197b83;
+            padding: 7px 14px;
+            border: 1px solid #bfe0e2;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        a.edit-btn:hover {
+            background: #d2e9eb;
+            text-decoration: none;
+        }
+
         /* Status Labels */
 
         .verified {
@@ -507,7 +546,20 @@
 
         <h3>Test Parameters & Results</h3>
 
-        @forelse($visitTest->test->parameters as $parameter)
+        @php
+            $hasPendingParameter = $visitTest->test->parameters->contains(function ($parameter) use ($visitTest) {
+                return !$visitTest->results->firstWhere('parameter_name', $parameter->parameter);
+            });
+        @endphp
+
+        <form
+            method="POST"
+            action="{{ route('results.storeAll', $visitTest->id) }}"
+        >
+
+            @csrf
+
+            @forelse($visitTest->test->parameters as $parameter)
 
             @php
                 $patient = $visitTest->patientVisit->patient;
@@ -643,7 +695,7 @@
 
                                     <div class="actions">
 
-                                        <a href="{{ route('results.edit', $existingResult->id) }}">
+                                        <a class="edit-btn" href="{{ route('results.edit', $existingResult->id) }}">
                                             Edit
                                         </a>
 
@@ -661,62 +713,44 @@
 
                         @else
 
-                            <!-- New Result Form -->
-                            <form
-                                method="POST"
-                                action="{{ route('results.store', $visitTest->id) }}"
-                                style="display:contents;"
-                            >
+                            <!-- Result Value -->
+                            <div class="parameter-field">
 
-                                @csrf
+                                <label>Result Value *</label>
 
                                 <input
-                                    type="hidden"
-                                    name="test_parameter_id"
-                                    value="{{ $parameter->id }}"
+                                    type="text"
+                                    name="results[{{ $parameter->id }}][result_value]"
+                                    value="{{ old('results.' . $parameter->id . '.result_value') }}"
+                                    placeholder="Enter result"
                                 >
 
-                                <!-- Result Value -->
-                                <div class="parameter-field">
+                            </div>
 
-                                    <label>Result Value *</label>
+                            <!-- Remarks -->
+                            <div class="parameter-field">
 
-                                    <input
-                                        type="text"
-                                        name="result_value"
-                                        value="{{ old('result_value') }}"
-                                        placeholder="Enter result"
-                                        required
-                                    >
+                                <label>Remarks</label>
 
-                                </div>
+                                <input
+                                    type="text"
+                                    name="results[{{ $parameter->id }}][remarks]"
+                                    value="{{ old('results.' . $parameter->id . '.remarks') }}"
+                                    placeholder="Enter remarks"
+                                >
 
-                                <!-- Remarks -->
-                                <div class="parameter-field">
+                            </div>
 
-                                    <label>Remarks</label>
+                            <!-- Save Note -->
+                            <div class="parameter-field">
 
-                                    <input
-                                        type="text"
-                                        name="remarks"
-                                        value="{{ old('remarks') }}"
-                                        placeholder="Enter remarks"
-                                    >
+                                <label>Action</label>
 
-                                </div>
+                                <span style="color:#94a3b8;font-size:12px;">
+                                    Saved with Save All
+                                </span>
 
-                                <!-- Save Button -->
-                                <div class="parameter-field">
-
-                                    <label>Action</label>
-
-                                    <button type="submit" class="save-btn">
-                                        Save Result
-                                    </button>
-
-                                </div>
-
-                            </form>
+                            </div>
 
                         @endif
 
@@ -734,6 +768,20 @@
             </p>
 
         @endforelse
+
+            @if($hasPendingParameter)
+
+                <div class="save-all-row">
+
+                    <button type="submit" class="save-all-btn">
+                        Save All Results
+                    </button>
+
+                </div>
+
+            @endif
+
+        </form>
 
     </div>
 
@@ -795,7 +843,7 @@
 
                     <div class="actions">
 
-                        <a href="{{ route('results.edit', $result->id) }}">
+                        <a class="edit-btn" href="{{ route('results.edit', $result->id) }}">
                             Edit
                         </a>
 
