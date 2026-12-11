@@ -151,71 +151,138 @@
             color: #ffffff;
         }
 
-        /* Print test-selection dropdown */
+        /* Print test-selection modal */
         .print-menu-wrap {
             display: inline-flex;
             flex-shrink: 0;
         }
 
-        .print-dropdown {
+        .print-modal-overlay {
             position: fixed;
+            inset: 0;
             z-index: 1000;
-            width: 300px;
-            max-width: calc(100vw - 16px);
-            max-height: 70vh;
-            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .print-modal-overlay[hidden] {
+            display: none;
+        }
+
+        .print-modal {
             background: #ffffff;
-            border: 1px solid #d8e0e7;
-            border-radius: 10px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-            padding: 12px;
+            width: 420px;
+            max-width: 100%;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            border-radius: 14px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+            padding: 20px;
+            box-sizing: border-box;
             white-space: normal;
             text-align: left;
         }
 
-        .print-dropdown-head {
+        .print-modal-head {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-            font-size: 13px;
-            color: #263445;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 6px;
         }
 
-        .print-dropdown-head button {
+        .print-modal-head strong {
+            font-size: 17px;
+            color: #16323f;
+        }
+
+        .print-modal-patient {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 3px;
+        }
+
+        .print-modal-close {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 8px;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .print-modal-close:hover {
+            background: #e2e8f0;
+        }
+
+        .print-modal-tools {
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .print-modal-tools button {
             background: none;
             border: none;
             color: #197b83;
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
-            padding: 2px 4px;
+            padding: 4px 6px;
         }
 
         .print-test-option {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 9px 10px;
-            margin-bottom: 6px;
+            gap: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            margin-bottom: 8px;
             border: 1px solid #e5eaf0;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 14px;
             color: #263445;
+            background: #ffffff;
+        }
+
+        .print-test-option:hover {
+            border-color: #197b83;
+            background: #f0f9fa;
         }
 
         .print-test-option input[type="checkbox"] {
-            width: 17px;
-            height: 17px;
+            flex: none;
+            min-width: 0;
+            width: 19px;
+            height: 19px;
+            padding: 0;
+            margin: 0;
             accent-color: #197b83;
             cursor: pointer;
-            flex-shrink: 0;
         }
 
         .print-test-option.is-disabled {
             opacity: 0.55;
             cursor: not-allowed;
+            background: #f8fafc;
+        }
+
+        .print-test-option.is-disabled:hover {
+            border-color: #e5eaf0;
+            background: #f8fafc;
         }
 
         .print-test-option.is-disabled input[type="checkbox"] {
@@ -224,23 +291,30 @@
 
         .print-test-name {
             flex: 1;
+            min-width: 0;
             font-weight: bold;
+            overflow-wrap: break-word;
         }
 
         .print-test-name small {
             color: #718096;
             font-weight: normal;
+            white-space: nowrap;
+        }
+
+        .print-test-option .status {
+            flex-shrink: 0;
         }
 
         .print-selected-btn {
             width: 100%;
-            margin-top: 4px;
+            margin-top: 6px;
             background: #197b83;
             color: #ffffff;
             border: none;
-            border-radius: 8px;
-            padding: 11px;
-            font-size: 14px;
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -252,6 +326,23 @@
         .print-selected-btn:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .print-cancel-btn {
+            width: 100%;
+            margin-top: 8px;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            border-radius: 9px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .print-cancel-btn:hover {
+            background: #e2e8f0;
         }
 
         .delete-form {
@@ -684,48 +775,64 @@
                                                     </svg>
                                                 </button>
 
-                                                <div class="print-dropdown" data-print-dropdown hidden>
+                                                <div class="print-modal-overlay" data-print-dropdown hidden>
 
-                                                    <div class="print-dropdown-head">
-                                                        <strong>Select tests to print</strong>
-                                                        <span>
+                                                    <div class="print-modal">
+
+                                                        <div class="print-modal-head">
+                                                            <div>
+                                                                <strong>Select tests to print</strong>
+                                                                <div class="print-modal-patient">
+                                                                    {{ $visitTest->patientVisit->patient->patient_code ?? '' }}
+                                                                    &middot;
+                                                                    {{ $visitTest->patientVisit->patient->name ?? '' }}
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="print-modal-close" data-print-close aria-label="Close">&times;</button>
+                                                        </div>
+
+                                                        <div class="print-modal-tools">
                                                             <button type="button" data-print-all>Select All</button>
                                                             <button type="button" data-print-clear>Clear</button>
-                                                        </span>
+                                                        </div>
+
+                                                        @foreach($siblingTests as $sibling)
+                                                            @php
+                                                                $siblingCompleted = strtolower($sibling->status) === 'completed';
+                                                            @endphp
+                                                            <label class="print-test-option {{ $siblingCompleted ? '' : 'is-disabled' }}">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    value="{{ $sibling->id }}"
+                                                                    data-print-test
+                                                                    {{ $siblingCompleted ? '' : 'disabled' }}
+                                                                >
+                                                                <span class="print-test-name">
+                                                                    {{ $sibling->test->name ?? 'Test unavailable' }}
+                                                                    <small>({{ $sibling->results->count() }} results)</small>
+                                                                </span>
+                                                                <span class="status {{ $siblingCompleted ? 'status-completed' : '' }}">
+                                                                    {{ ucfirst($sibling->status) }}
+                                                                </span>
+                                                            </label>
+                                                        @endforeach
+
+                                                        <button
+                                                            type="button"
+                                                            class="print-selected-btn"
+                                                            data-print-selected
+                                                            data-report-url="{{ route('reports.show', $visitTest->patient_visit_id) }}"
+                                                        >
+                                                            Print Selected
+                                                        </button>
+
+                                                        <button type="button" class="print-cancel-btn" data-print-close>
+                                                            Cancel
+                                                        </button>
+
                                                     </div>
 
-                                                    @foreach($siblingTests as $sibling)
-                                                        @php
-                                                            $siblingCompleted = strtolower($sibling->status) === 'completed';
-                                                        @endphp
-                                                        <label class="print-test-option {{ $siblingCompleted ? '' : 'is-disabled' }}">
-                                                            <input
-                                                                type="checkbox"
-                                                                value="{{ $sibling->id }}"
-                                                                data-print-test
-                                                                {{ $siblingCompleted ? '' : 'disabled' }}
-                                                            >
-                                                            <span class="print-test-name">
-                                                                {{ $sibling->test->name ?? 'Test unavailable' }}
-                                                                <small>({{ $sibling->results->count() }} results)</small>
-                                                            </span>
-                                                            <span class="status {{ $siblingCompleted ? 'status-completed' : '' }}">
-                                                                {{ ucfirst($sibling->status) }}
-                                                            </span>
-                                                        </label>
-                                                    @endforeach
-
-                                                    <button
-                                                        type="button"
-                                                        class="print-selected-btn"
-                                                        data-print-selected
-                                                        data-report-url="{{ route('reports.show', $visitTest->patient_visit_id) }}"
-                                                    >
-                                                        Print Selected
-                                                    </button>
-
                                                 </div>
-
                                             </div>
 
                                         @endif
@@ -896,18 +1003,19 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
-            var openDropdown = null;
+            var openModal = null;
 
-            function closeDropdown() {
-                if (openDropdown) {
-                    openDropdown.hidden = true;
-                    openDropdown = null;
+            function closeModal() {
+                if (openModal) {
+                    openModal.hidden = true;
+                    openModal = null;
+                    document.body.style.overflow = '';
                 }
             }
 
-            function updatePrintButton(dropdown) {
-                var checked = dropdown.querySelectorAll('[data-print-test]:checked').length;
-                var button = dropdown.querySelector('[data-print-selected]');
+            function updatePrintButton(modal) {
+                var checked = modal.querySelectorAll('[data-print-test]:checked').length;
+                var button = modal.querySelector('[data-print-selected]');
 
                 button.textContent = 'Print Selected (' + checked + (checked === 1 ? ' test' : ' tests') + ')';
                 button.disabled = checked === 0;
@@ -915,62 +1023,50 @@
 
             document.querySelectorAll('[data-print-toggle]').forEach(function (toggle) {
 
-                var dropdown = toggle.parentElement.querySelector('[data-print-dropdown]');
+                var modal = toggle.parentElement.querySelector('[data-print-dropdown]');
 
-                updatePrintButton(dropdown);
+                updatePrintButton(modal);
 
                 toggle.addEventListener('click', function (event) {
                     event.stopPropagation();
+                    closeModal();
+                    modal.hidden = false;
+                    openModal = modal;
+                    document.body.style.overflow = 'hidden';
+                });
 
-                    var willOpen = dropdown.hidden;
-
-                    closeDropdown();
-
-                    if (willOpen) {
-                        var rect = toggle.getBoundingClientRect();
-
-                        dropdown.hidden = false;
-
-                        var width = dropdown.offsetWidth;
-                        var left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-                        var top = rect.bottom + 6;
-
-                        if (top + dropdown.offsetHeight > window.innerHeight - 8) {
-                            top = Math.max(8, rect.top - dropdown.offsetHeight - 6);
-                        }
-
-                        dropdown.style.left = left + 'px';
-                        dropdown.style.top = top + 'px';
-                        openDropdown = dropdown;
+                modal.addEventListener('click', function (event) {
+                    if (event.target === modal) {
+                        closeModal();
                     }
                 });
 
-                dropdown.addEventListener('click', function (event) {
-                    event.stopPropagation();
+                modal.querySelectorAll('[data-print-close]').forEach(function (button) {
+                    button.addEventListener('click', closeModal);
                 });
 
-                dropdown.querySelectorAll('[data-print-test]').forEach(function (box) {
+                modal.querySelectorAll('[data-print-test]').forEach(function (box) {
                     box.addEventListener('change', function () {
-                        updatePrintButton(dropdown);
+                        updatePrintButton(modal);
                     });
                 });
 
-                dropdown.querySelector('[data-print-all]').addEventListener('click', function () {
-                    dropdown.querySelectorAll('[data-print-test]:not(:disabled)').forEach(function (box) {
+                modal.querySelector('[data-print-all]').addEventListener('click', function () {
+                    modal.querySelectorAll('[data-print-test]:not(:disabled)').forEach(function (box) {
                         box.checked = true;
                     });
-                    updatePrintButton(dropdown);
+                    updatePrintButton(modal);
                 });
 
-                dropdown.querySelector('[data-print-clear]').addEventListener('click', function () {
-                    dropdown.querySelectorAll('[data-print-test]').forEach(function (box) {
+                modal.querySelector('[data-print-clear]').addEventListener('click', function () {
+                    modal.querySelectorAll('[data-print-test]').forEach(function (box) {
                         box.checked = false;
                     });
-                    updatePrintButton(dropdown);
+                    updatePrintButton(modal);
                 });
 
-                dropdown.querySelector('[data-print-selected]').addEventListener('click', function () {
-                    var ids = Array.from(dropdown.querySelectorAll('[data-print-test]:checked'))
+                modal.querySelector('[data-print-selected]').addEventListener('click', function () {
+                    var ids = Array.from(modal.querySelectorAll('[data-print-test]:checked'))
                         .map(function (box) { return box.value; });
 
                     if (!ids.length) {
@@ -978,17 +1074,15 @@
                     }
 
                     window.open(this.dataset.reportUrl + '?tests=' + ids.join(','), '_blank');
-                    closeDropdown();
+                    closeModal();
                 });
             });
 
-            document.addEventListener('click', closeDropdown);
-            window.addEventListener('resize', closeDropdown);
-            document.addEventListener('scroll', function (event) {
-                if (openDropdown && !openDropdown.contains(event.target)) {
-                    closeDropdown();
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeModal();
                 }
-            }, true);
+            });
         });
     </script>
 
