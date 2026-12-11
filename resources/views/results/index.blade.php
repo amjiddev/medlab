@@ -703,7 +703,7 @@
                                                                 type="checkbox"
                                                                 value="{{ $sibling->id }}"
                                                                 data-print-test
-                                                                {{ $siblingCompleted ? 'checked' : 'disabled' }}
+                                                                {{ $siblingCompleted ? '' : 'disabled' }}
                                                             >
                                                             <span class="print-test-name">
                                                                 {{ $sibling->test->name ?? 'Test unavailable' }}
