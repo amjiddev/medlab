@@ -694,12 +694,12 @@
 
                             </div>
 
-                            <!-- Existing Result Actions -->
-                            <div class="parameter-field">
+                            @if(!$existingResult->verified_at)
 
-                                <label>Action</label>
+                                <!-- Existing Result Actions -->
+                                <div class="parameter-field">
 
-                                @if(!$existingResult->verified_at)
+                                    <label>Action</label>
 
                                     <div class="actions">
 
@@ -709,9 +709,9 @@
 
                                     </div>
 
-                                @endif
+                                </div>
 
-                            </div>
+                            @endif
 
                         @else
 
