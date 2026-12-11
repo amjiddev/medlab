@@ -95,12 +95,12 @@ class ReportHistoryController extends Controller
     }
 
     /**
-     * Check whether all tests and results are completed.
+     * Check whether the given tests and their results are completed.
      */
-    private function isReportReady($visit): bool
+    private function isReportReady($visitTests): bool
     {
-        return $visit->visitTests->isNotEmpty()
-            && $visit->visitTests->every(function ($visitTest) {
+        return $visitTests->isNotEmpty()
+            && $visitTests->every(function ($visitTest) {
 
                 return $visitTest->status === 'completed'
                     && $visitTest->results->isNotEmpty()
@@ -113,9 +113,31 @@ class ReportHistoryController extends Controller
     }
 
     /**
+     * Tests selected for printing (?tests=1,2,3), or all visit tests
+     * when no selection was made. Only tests of this visit can match.
+     */
+    private function selectedVisitTests($visit, Request $request)
+    {
+        $selected = $request->input('tests');
+
+        if ($selected === null || $selected === '') {
+            return $visit->visitTests;
+        }
+
+        $ids = collect(explode(',', $selected))
+            ->map(fn ($id) => (int) trim($id))
+            ->filter()
+            ->unique();
+
+        return $visit->visitTests
+            ->whereIn('id', $ids)
+            ->values();
+    }
+
+    /**
      * Display a complete patient report.
      */
-    public function show($visitId)
+    public function show(Request $request, $visitId)
     {
         $visit = PatientVisit::with([
             'patient',
@@ -124,21 +146,29 @@ class ReportHistoryController extends Controller
             'visitTests.results.verifier',
         ])->findOrFail($visitId);
 
-        if (!$this->isReportReady($visit)) {
+        $selectedTests = $this->selectedVisitTests($visit, $request);
+
+        if (!$this->isReportReady($selectedTests)) {
             return back()->withErrors([
                 'report' => 'Report is not ready. All tests and results must be completed first.',
             ]);
         }
 
+        $visit->setRelation('visitTests', $selectedTests);
+
         $settings = $this->getReportSettings();
 
-        return view('reports.show', compact('visit', 'settings'));
+        return view('reports.show', [
+            'visit' => $visit,
+            'settings' => $settings,
+            'selectedTests' => $request->input('tests'),
+        ]);
     }
 
     /**
      * Download complete patient report as PDF.
      */
-    public function download($visitId)
+    public function download(Request $request, $visitId)
     {
         $visit = PatientVisit::with([
             'patient',
@@ -147,11 +177,15 @@ class ReportHistoryController extends Controller
             'visitTests.results.verifier',
         ])->findOrFail($visitId);
 
-        if (!$this->isReportReady($visit)) {
+        $selectedTests = $this->selectedVisitTests($visit, $request);
+
+        if (!$this->isReportReady($selectedTests)) {
             return back()->withErrors([
                 'report' => 'Report is not ready. All tests and results must be completed first.',
             ]);
         }
+
+        $visit->setRelation('visitTests', $selectedTests);
 
         $settings = $this->getReportSettings();
 

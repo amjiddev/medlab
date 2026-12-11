@@ -151,6 +151,109 @@
             color: #ffffff;
         }
 
+        /* Print test-selection dropdown */
+        .print-menu-wrap {
+            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+        .print-dropdown {
+            position: fixed;
+            z-index: 1000;
+            width: 300px;
+            max-width: calc(100vw - 16px);
+            max-height: 70vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #d8e0e7;
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+            padding: 12px;
+            white-space: normal;
+            text-align: left;
+        }
+
+        .print-dropdown-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #263445;
+        }
+
+        .print-dropdown-head button {
+            background: none;
+            border: none;
+            color: #197b83;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+
+        .print-test-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            margin-bottom: 6px;
+            border: 1px solid #e5eaf0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #263445;
+        }
+
+        .print-test-option input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #197b83;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .print-test-option.is-disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .print-test-option.is-disabled input[type="checkbox"] {
+            cursor: not-allowed;
+        }
+
+        .print-test-name {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        .print-test-name small {
+            color: #718096;
+            font-weight: normal;
+        }
+
+        .print-selected-btn {
+            width: 100%;
+            margin-top: 4px;
+            background: #197b83;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .print-selected-btn:hover {
+            background: #12666d;
+        }
+
+        .print-selected-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         .delete-form {
             display: inline-flex;
             margin: 0;
@@ -543,34 +646,87 @@
                                             Enter Result
                                         </a>
 
-                                        {{-- Print: Completed Patient Visit Only --}}
-                                        @if(strtolower($visitTest->patientVisit->visit_status ?? '') === 'completed')
+                                        {{-- Print: select which tests of this patient to print --}}
+                                        @php
+                                            $siblingTests = $visitTest->patientVisit->visitTests;
+                                            $hasCompletedTest = $siblingTests->contains(function ($sibling) {
+                                                return strtolower($sibling->status) === 'completed';
+                                            });
+                                        @endphp
 
-                                            <a
-                                                href="{{ route('reports.show', $visitTest->patient_visit_id) }}"
-                                                target="_blank"
-                                                class="btn-icon btn-print"
-                                                title="Print Report"
-                                                aria-label="Print Report"
-                                            >
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                     viewBox="0 0 24 24"
-                                                     fill="none"
-                                                     stroke="currentColor"
-                                                     stroke-width="2"
-                                                     stroke-linecap="round"
-                                                     stroke-linejoin="round">
+                                        @if($hasCompletedTest)
 
-                                                    <polyline points="6 9 6 2 18 2 18 9"/>
+                                            <div class="print-menu-wrap">
 
-                                                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                                <button
+                                                    type="button"
+                                                    class="btn-icon btn-print"
+                                                    title="Print Report"
+                                                    aria-label="Print Report"
+                                                    data-print-toggle
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                                         viewBox="0 0 24 24"
+                                                         fill="none"
+                                                         stroke="currentColor"
+                                                         stroke-width="2"
+                                                         stroke-linecap="round"
+                                                         stroke-linejoin="round">
 
-                                                    <rect x="6" y="14" width="12" height="8"/>
+                                                        <polyline points="6 9 6 2 18 2 18 9"/>
 
-                                                    <path d="M18 12h.01"/>
+                                                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
 
-                                                </svg>
-                                            </a>
+                                                        <rect x="6" y="14" width="12" height="8"/>
+
+                                                        <path d="M18 12h.01"/>
+
+                                                    </svg>
+                                                </button>
+
+                                                <div class="print-dropdown" data-print-dropdown hidden>
+
+                                                    <div class="print-dropdown-head">
+                                                        <strong>Select tests to print</strong>
+                                                        <span>
+                                                            <button type="button" data-print-all>Select All</button>
+                                                            <button type="button" data-print-clear>Clear</button>
+                                                        </span>
+                                                    </div>
+
+                                                    @foreach($siblingTests as $sibling)
+                                                        @php
+                                                            $siblingCompleted = strtolower($sibling->status) === 'completed';
+                                                        @endphp
+                                                        <label class="print-test-option {{ $siblingCompleted ? '' : 'is-disabled' }}">
+                                                            <input
+                                                                type="checkbox"
+                                                                value="{{ $sibling->id }}"
+                                                                data-print-test
+                                                                {{ $siblingCompleted ? 'checked' : 'disabled' }}
+                                                            >
+                                                            <span class="print-test-name">
+                                                                {{ $sibling->test->name ?? 'Test unavailable' }}
+                                                                <small>({{ $sibling->results->count() }} results)</small>
+                                                            </span>
+                                                            <span class="status {{ $siblingCompleted ? 'status-completed' : '' }}">
+                                                                {{ ucfirst($sibling->status) }}
+                                                            </span>
+                                                        </label>
+                                                    @endforeach
+
+                                                    <button
+                                                        type="button"
+                                                        class="print-selected-btn"
+                                                        data-print-selected
+                                                        data-report-url="{{ route('reports.show', $visitTest->patient_visit_id) }}"
+                                                    >
+                                                        Print Selected
+                                                    </button>
+
+                                                </div>
+
+                                            </div>
 
                                         @endif
 
@@ -736,6 +892,105 @@
         </div>
 
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            var openDropdown = null;
+
+            function closeDropdown() {
+                if (openDropdown) {
+                    openDropdown.hidden = true;
+                    openDropdown = null;
+                }
+            }
+
+            function updatePrintButton(dropdown) {
+                var checked = dropdown.querySelectorAll('[data-print-test]:checked').length;
+                var button = dropdown.querySelector('[data-print-selected]');
+
+                button.textContent = 'Print Selected (' + checked + (checked === 1 ? ' test' : ' tests') + ')';
+                button.disabled = checked === 0;
+            }
+
+            document.querySelectorAll('[data-print-toggle]').forEach(function (toggle) {
+
+                var dropdown = toggle.parentElement.querySelector('[data-print-dropdown]');
+
+                updatePrintButton(dropdown);
+
+                toggle.addEventListener('click', function (event) {
+                    event.stopPropagation();
+
+                    var willOpen = dropdown.hidden;
+
+                    closeDropdown();
+
+                    if (willOpen) {
+                        var rect = toggle.getBoundingClientRect();
+
+                        dropdown.hidden = false;
+
+                        var width = dropdown.offsetWidth;
+                        var left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+                        var top = rect.bottom + 6;
+
+                        if (top + dropdown.offsetHeight > window.innerHeight - 8) {
+                            top = Math.max(8, rect.top - dropdown.offsetHeight - 6);
+                        }
+
+                        dropdown.style.left = left + 'px';
+                        dropdown.style.top = top + 'px';
+                        openDropdown = dropdown;
+                    }
+                });
+
+                dropdown.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                });
+
+                dropdown.querySelectorAll('[data-print-test]').forEach(function (box) {
+                    box.addEventListener('change', function () {
+                        updatePrintButton(dropdown);
+                    });
+                });
+
+                dropdown.querySelector('[data-print-all]').addEventListener('click', function () {
+                    dropdown.querySelectorAll('[data-print-test]:not(:disabled)').forEach(function (box) {
+                        box.checked = true;
+                    });
+                    updatePrintButton(dropdown);
+                });
+
+                dropdown.querySelector('[data-print-clear]').addEventListener('click', function () {
+                    dropdown.querySelectorAll('[data-print-test]').forEach(function (box) {
+                        box.checked = false;
+                    });
+                    updatePrintButton(dropdown);
+                });
+
+                dropdown.querySelector('[data-print-selected]').addEventListener('click', function () {
+                    var ids = Array.from(dropdown.querySelectorAll('[data-print-test]:checked'))
+                        .map(function (box) { return box.value; });
+
+                    if (!ids.length) {
+                        return;
+                    }
+
+                    window.open(this.dataset.reportUrl + '?tests=' + ids.join(','), '_blank');
+                    closeDropdown();
+                });
+            });
+
+            document.addEventListener('click', closeDropdown);
+            window.addEventListener('resize', closeDropdown);
+            document.addEventListener('scroll', function (event) {
+                if (openDropdown && !openDropdown.contains(event.target)) {
+                    closeDropdown();
+                }
+            }, true);
+        });
+    </script>
 
 </body>
 </html>

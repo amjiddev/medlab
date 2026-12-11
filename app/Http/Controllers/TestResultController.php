@@ -34,6 +34,8 @@ class TestResultController extends Controller
         $visitTests = PatientVisitTest::with([
             'patientVisit.patient',
             'patientVisit.doctor',
+            'patientVisit.visitTests.test',
+            'patientVisit.visitTests.results',
             'test',
             'results',
         ])

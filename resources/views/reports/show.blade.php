@@ -611,7 +611,7 @@
     <div class="action-buttons">
 
         <a
-            href="{{ route('reports.download', $visit->id) }}"
+            href="{{ route('reports.download', $visit->id) }}{{ !empty($selectedTests) ? '?tests=' . $selectedTests : '' }}"
             class="download-btn"
         >
             Download PDF
