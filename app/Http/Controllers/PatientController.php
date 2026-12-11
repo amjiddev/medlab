@@ -65,7 +65,6 @@ class PatientController extends Controller
                 'nullable',
                 Rule::in(['male', 'female', 'other']),
             ],
-            'date_of_birth' => ['nullable', 'date', 'before_or_equal:today'],
             'age' => ['nullable', 'integer', 'min:0', 'max:150'],
             'address' => ['nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:2000'],

@@ -126,8 +126,7 @@
             color: #996500;
         }
 
-        .status.completed,
-        .status.verified {
+        .status.completed {
             background: #e1f7e9;
             color: #176b38;
         }
@@ -399,11 +398,6 @@
                             <option value="completed"
                                 {{ ($status ?? '') === 'completed' ? 'selected' : '' }}>
                                 Completed
-                            </option>
-
-                            <option value="verified"
-                                {{ ($status ?? '') === 'verified' ? 'selected' : '' }}>
-                                Verified
                             </option>
 
                         </select>

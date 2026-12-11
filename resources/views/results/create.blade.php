@@ -240,15 +240,6 @@
 
         /* Status Labels */
 
-        .verified {
-            color: #167044;
-            background: #e1f7eb;
-            padding: 7px 11px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
 
         .pending {
             color: #a16207;
@@ -327,24 +318,8 @@
             margin: 0;
         }
 
-        .verify-btn {
-            background: #197b83;
-            color: white;
-            padding: 8px 12px;
-            border: 0;
-            border-radius: 5px;
-            cursor: pointer;
-        }
 
-        .verify-btn:hover {
-            background: #14666d;
-        }
 
-        .verified-note {
-            color: #167044;
-            font-size: 12px;
-            margin-top: 7px;
-        }
 
         .reference-note {
             color: #64748b;
@@ -363,33 +338,10 @@
             line-height: 1.6;
         }
 
-        .result-line .verified-text {
-            color: #167044;
-            font-weight: bold;
-        }
 
-        /* Single Verify All button at the end */
 
-        .verify-all-panel {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-        }
 
-        .verify-all-btn {
-            background: #197b83;
-            color: white;
-            padding: 12px 22px;
-            border: 0;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-        }
 
-        .verify-all-btn:hover {
-            background: #14666d;
-        }
 
         /* Horizontal Scroll On Smaller Screens */
 
@@ -556,11 +508,9 @@
             $hasVerifiedResult = $visitTest->results->contains(function ($result) {
                 return (bool) $result->verified_at;
             });
-
-            $allVerified = $hasVerifiedResult && !$hasUnverifiedResult;
         @endphp
 
-        <h3>Test Parameters & Results @if($allVerified) <span class="verified">Verified</span> @endif</h3>
+        <h3>Test Parameters & Results</h3>
 
         <form
             method="POST"
@@ -771,7 +721,7 @@
 
         @endforelse
 
-            @if($hasPendingParameter)
+            @if($hasPendingParameter || $hasUnverifiedResult)
 
                 <div class="save-all-row">
 
@@ -784,26 +734,6 @@
             @endif
 
         </form>
-
-        @if(!$hasPendingParameter && $hasUnverifiedResult)
-
-            <form
-                method="POST"
-                action="{{ route('results.verifyAll', $visitTest->id) }}"
-                onsubmit="return confirm('Are you sure you want to verify all results?')"
-            >
-                @csrf
-
-                <div class="save-all-row">
-
-                    <button type="submit" class="verify-all-btn">
-                        Verify All Results
-                    </button>
-
-                </div>
-            </form>
-
-        @endif
 
     </div>
 
@@ -848,17 +778,8 @@
 
                     <span>
                         Status:
-                        {{ ucfirst($result->result_status ?? 'Pending') }}
+                        {{ ($result->result_status ?? 'pending') === 'verified' ? 'Completed' : ucfirst($result->result_status ?? 'Pending') }}
                     </span>
-
-                    @if($result->verified_at)
-
-                        <span class="verified-text">
-                            Verified on:
-                            {{ $result->verified_at->format('d M Y, h:i A') }}
-                        </span>
-
-                    @endif
 
                 </div>
 

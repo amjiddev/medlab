@@ -23,12 +23,6 @@ class StorePatientRegistrationRequest extends FormRequest
 
             'gender' => ['nullable', 'in:male,female,other'],
 
-            'date_of_birth' => [
-                'nullable',
-                'date',
-                'before_or_equal:today',
-            ],
-
             'age' => ['nullable', 'integer', 'min:0', 'max:150'],
 
             'address' => ['nullable', 'string', 'max:1000'],
@@ -88,8 +82,6 @@ class StorePatientRegistrationRequest extends FormRequest
 
             'registration_date.required' => 'Registration date is required.',
             'registration_date.before_or_equal' => 'Registration date cannot be in the future.',
-
-            'date_of_birth.before_or_equal' => 'Date of birth cannot be in the future.',
 
             'discount.decimal' => 'Discount can have maximum two decimal places.',
             'paid_amount.decimal' => 'Paid amount can have maximum two decimal places.',

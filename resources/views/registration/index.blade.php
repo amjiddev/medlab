@@ -464,12 +464,6 @@
                             </div>
 
                             <div class="form-group">
-                                <label>Date of Birth</label>
-                                <input type="date" name="date_of_birth"
-                                    value="{{ old('date_of_birth') }}">
-                            </div>
-
-                            <div class="form-group">
                                 <label>Age</label>
                                 <input type="number" name="age" min="0"
                                     value="{{ old('age') }}"

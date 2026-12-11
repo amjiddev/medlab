@@ -274,16 +274,6 @@
                 </div>
 
                 <div class="detail">
-                    <label>Date of Birth</label>
-
-                    <strong>
-                        {{ $patient->date_of_birth
-                            ? \Carbon\Carbon::parse($patient->date_of_birth)->format('d M Y')
-                            : 'Not provided' }}
-                    </strong>
-                </div>
-
-                <div class="detail">
                     <label>Address</label>
                     <strong>{{ $patient->address ?: 'Not provided' }}</strong>
                 </div>

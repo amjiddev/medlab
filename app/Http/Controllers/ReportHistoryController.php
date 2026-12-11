@@ -95,7 +95,7 @@ class ReportHistoryController extends Controller
     }
 
     /**
-     * Check whether all tests and results are verified.
+     * Check whether all tests and results are completed.
      */
     private function isReportReady($visit): bool
     {
@@ -113,7 +113,7 @@ class ReportHistoryController extends Controller
     }
 
     /**
-     * Display a complete verified patient report.
+     * Display a complete patient report.
      */
     public function show($visitId)
     {
@@ -126,7 +126,7 @@ class ReportHistoryController extends Controller
 
         if (!$this->isReportReady($visit)) {
             return back()->withErrors([
-                'report' => 'Report is not ready. All tests and results must be completed and verified.',
+                'report' => 'Report is not ready. All tests and results must be completed first.',
             ]);
         }
 
@@ -136,7 +136,7 @@ class ReportHistoryController extends Controller
     }
 
     /**
-     * Download verified patient report as PDF.
+     * Download complete patient report as PDF.
      */
     public function download($visitId)
     {
@@ -149,7 +149,7 @@ class ReportHistoryController extends Controller
 
         if (!$this->isReportReady($visit)) {
             return back()->withErrors([
-                'report' => 'Report is not ready. All tests and results must be completed and verified.',
+                'report' => 'Report is not ready. All tests and results must be completed first.',
             ]);
         }
 

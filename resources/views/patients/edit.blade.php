@@ -326,22 +326,6 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="date_of_birth">Date of Birth</label>
-
-                        <input
-                            type="date"
-                            id="date_of_birth"
-                            name="date_of_birth"
-                            value="{{ old('date_of_birth', $patient->date_of_birth ? \Carbon\Carbon::parse($patient->date_of_birth)->format('Y-m-d') : '') }}"
-                            class="@error('date_of_birth') invalid @enderror"
-                        >
-
-                        @error('date_of_birth')
-                            <div class="error">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group">
                         <label for="age">Age (Years)</label>
 
                         <input
