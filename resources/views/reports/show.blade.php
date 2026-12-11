@@ -370,9 +370,13 @@
 
         /* Print */
         @media print {
+            /* margin: 0 removes the browser's default print
+               header and footer (date, title, URL, page number).
+               The .report padding below keeps the content
+               away from the paper edges. */
             @page {
                 size: A4;
-                margin: 12mm;
+                margin: 0;
             }
 
             body {
