@@ -544,13 +544,23 @@
     <!-- Test Parameters -->
     <div class="panel">
 
-        <h3>Test Parameters & Results</h3>
-
         @php
             $hasPendingParameter = $visitTest->test->parameters->contains(function ($parameter) use ($visitTest) {
                 return !$visitTest->results->firstWhere('parameter_name', $parameter->parameter);
             });
+
+            $hasUnverifiedResult = $visitTest->results->contains(function ($result) {
+                return !$result->verified_at && !empty($result->result_value);
+            });
+
+            $hasVerifiedResult = $visitTest->results->contains(function ($result) {
+                return (bool) $result->verified_at;
+            });
+
+            $allVerified = $hasVerifiedResult && !$hasUnverifiedResult;
         @endphp
+
+        <h3>Test Parameters & Results @if($allVerified) <span class="verified">Verified</span> @endif</h3>
 
         <form
             method="POST"
@@ -599,9 +609,7 @@
 
                     @if($existingResult)
 
-                        @if($existingResult->verified_at)
-                            <span class="verified">Verified</span>
-                        @else
+                        @if(!$existingResult->verified_at)
                             <span class="pending">Result Added</span>
                         @endif
 
@@ -701,12 +709,6 @@
 
                                     </div>
 
-                                @else
-
-                                    <span class="verified">
-                                        Verified
-                                    </span>
-
                                 @endif
 
                             </div>
@@ -783,9 +785,30 @@
 
         </form>
 
+        @if(!$hasPendingParameter && $hasUnverifiedResult)
+
+            <form
+                method="POST"
+                action="{{ route('results.verifyAll', $visitTest->id) }}"
+                onsubmit="return confirm('Are you sure you want to verify all results?')"
+            >
+                @csrf
+
+                <div class="save-all-row">
+
+                    <button type="submit" class="verify-all-btn">
+                        Verify All Results
+                    </button>
+
+                </div>
+            </form>
+
+        @endif
+
     </div>
 
     <!-- Added Result History -->
+    @if($hasVerifiedResult)
     <div class="panel">
 
         <h3>Added Result Parameters</h3>
@@ -862,26 +885,6 @@
         @endforelse
 
     </div>
-
-    <!-- Verify All Results -->
-    @if($visitTest->results->whereNull('verified_at')->count() > 0)
-
-        <div class="panel verify-all-panel">
-
-            <form
-                method="POST"
-                action="{{ route('results.verifyAll', $visitTest->id) }}"
-                onsubmit="return confirm('Are you sure you want to verify all results?')"
-            >
-                @csrf
-
-                <button type="submit" class="verify-all-btn">
-                    Verify All Results
-                </button>
-            </form>
-
-        </div>
-
     @endif
 
 </div>
