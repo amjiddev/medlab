@@ -762,79 +762,86 @@ class TestResultController extends Controller
 
 
     // Send report-ready email and record its status.
+    // A notification failure must never break verification,
+    // so any unexpected error here is only logged.
     private function sendReportReadyNotification($visitId)
     {
-        $visit = PatientVisit::with('patient')->find($visitId);
+        try {
 
-        if (!$visit || !$visit->patient) {
-            return;
-        }
+            $visit = PatientVisit::with('patient')->find($visitId);
 
-        $patientEmail = $visit->patient->email;
+            if (!$visit || !$visit->patient) {
+                return;
+            }
 
-        if (
-            empty($patientEmail)
-            || !filter_var($patientEmail, FILTER_VALIDATE_EMAIL)
-        ) {
-            EmailLog::create([
+            $patientEmail = $visit->patient->email;
+
+            if (
+                empty($patientEmail)
+                || !filter_var($patientEmail, FILTER_VALIDATE_EMAIL)
+            ) {
+                // No valid email address to send to. The
+                // email_logs.patient_email column cannot be null,
+                // so no "skipped" row is written — just skip.
+                return;
+            }
+
+            $alreadySent = EmailLog::where('patient_visit_id', $visit->id)
+                ->where('status', 'sent')
+                ->exists();
+
+            if ($alreadySent) {
+                return;
+            }
+
+            $emailLog = EmailLog::create([
                 'patient_visit_id' => $visit->id,
                 'patient_email' => $patientEmail,
                 'subject' => 'Your laboratory report is ready',
-                'status' => 'skipped',
-                'error_message' => 'Patient email is missing or invalid.',
+                'status' => 'pending',
             ]);
 
-            return;
-        }
+            try {
 
-        $alreadySent = EmailLog::where('patient_visit_id', $visit->id)
-            ->where('status', 'sent')
-            ->exists();
+                $patientName = $visit->patient->name;
+                $visitCode = $visit->visit_code;
 
-        if ($alreadySent) {
-            return;
-        }
+                $message = "Dear {$patientName},\n\n"
+                    . "Your laboratory report is ready.\n\n"
+                    . "Visit ID: {$visitCode}\n\n"
+                    . "Please contact the laboratory to receive your report.\n\n"
+                    . "Thank you,\n"
+                    . "MedLab Diagnostic Center";
 
-        $emailLog = EmailLog::create([
-            'patient_visit_id' => $visit->id,
-            'patient_email' => $patientEmail,
-            'subject' => 'Your laboratory report is ready',
-            'status' => 'pending',
-        ]);
+                Mail::raw($message, function ($mail) use ($patientEmail) {
+                    $mail->to($patientEmail)
+                        ->subject('Your laboratory report is ready');
+                });
 
-        try {
+                $emailLog->update([
+                    'status' => 'sent',
+                    'sent_at' => now(),
+                    'error_message' => null,
+                ]);
 
-            $patientName = $visit->patient->name;
-            $visitCode = $visit->visit_code;
+            } catch (Throwable $exception) {
 
-            $message = "Dear {$patientName},\n\n"
-                . "Your laboratory report is ready.\n\n"
-                . "Visit ID: {$visitCode}\n\n"
-                . "Please contact the laboratory to receive your report.\n\n"
-                . "Thank you,\n"
-                . "MedLab Diagnostic Center";
+                $emailLog->update([
+                    'status' => 'failed',
+                    'error_message' => $exception->getMessage(),
+                ]);
 
-            Mail::raw($message, function ($mail) use ($patientEmail) {
-                $mail->to($patientEmail)
-                    ->subject('Your laboratory report is ready');
-            });
-
-            $emailLog->update([
-                'status' => 'sent',
-                'sent_at' => now(),
-                'error_message' => null,
-            ]);
+                Log::error('MedLab report-ready email failed.', [
+                    'visit_id' => $visit->id,
+                    'email' => $patientEmail,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
 
         } catch (Throwable $exception) {
 
-            $emailLog->update([
-                'status' => 'failed',
-                'error_message' => $exception->getMessage(),
-            ]);
-
-            Log::error('MedLab report-ready email failed.', [
-                'visit_id' => $visit->id,
-                'email' => $patientEmail,
+            Log::error('MedLab report-ready notification failed.', [
+                'visit_id' => $visitId,
                 'error' => $exception->getMessage(),
             ]);
         }
