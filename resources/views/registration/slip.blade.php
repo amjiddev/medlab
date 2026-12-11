@@ -397,10 +397,11 @@
                 display: none !important;
             }
 
-            /* The slip title and the footer note are screen-only;
-               the printed slip starts with Patient Information. */
+            /* The slip title, the footer note and the Payment
+               Status row are screen-only; they do not print. */
             .slip-title,
-            .footer {
+            .footer,
+            .detail-payment-status {
                 display: none !important;
             }
 
@@ -540,7 +541,7 @@
                 <span>{{ $visit->patient->address ?: 'N/A' }}</span>
             </div>
 
-            <div class="detail">
+            <div class="detail detail-payment-status">
                 <strong>Payment Status:</strong>
                 <span>{{ ucfirst($visit->payment_status ?? 'unpaid') }}</span>
             </div>
