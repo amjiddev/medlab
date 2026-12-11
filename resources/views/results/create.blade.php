@@ -497,9 +497,11 @@
     <div class="panel">
 
         @php
-            $hasPendingParameter = $visitTest->test->parameters->contains(function ($parameter) use ($visitTest) {
-                return !$visitTest->results->firstWhere('parameter_name', $parameter->parameter);
-            });
+            $hasPendingParameter = $visitTest->test
+                ? $visitTest->test->parameters->contains(function ($parameter) use ($visitTest) {
+                    return !$visitTest->results->firstWhere('parameter_name', $parameter->parameter);
+                })
+                : false;
 
             $hasUnverifiedResult = $visitTest->results->contains(function ($result) {
                 return !$result->verified_at && !empty($result->result_value);
@@ -519,7 +521,7 @@
 
             @csrf
 
-            @forelse($visitTest->test->parameters as $parameter)
+            @forelse($visitTest->test?->parameters ?? [] as $parameter)
 
             @php
                 $patient = $visitTest->patientVisit->patient;
@@ -715,8 +717,13 @@
         @empty
 
             <p class="empty-message">
-                No parameters have been configured for this test.
-                Please add parameters from Test Management first.
+                @if($visitTest->test)
+                    No parameters have been configured for this test.
+                    Please add parameters from Test Management first.
+                @else
+                    This test is unavailable — it was deleted from Test Management.
+                    Saved results can still be completed with Save All.
+                @endif
             </p>
 
         @endforelse

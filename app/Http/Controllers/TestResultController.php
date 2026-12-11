@@ -104,6 +104,12 @@ class TestResultController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($visitTestId);
 
+            if (!$visitTest->test) {
+                throw ValidationException::withMessages([
+                    'result_value' => 'This test is unavailable.',
+                ]);
+            }
+
             // Confirm that the selected parameter belongs to this test.
             $parameter = $visitTest->test->parameters()
                 ->where('id', $validated['test_parameter_id'])
@@ -182,7 +188,7 @@ class TestResultController extends Controller
                     'visit_code' => $visitTest->patientVisit->visit_code,
                     'patient_id' => $visitTest->patientVisit->patient_id,
                     'patient_name' => $patient->name,
-                    'test_name' => $visitTest->test->name,
+                    'test_name' => $visitTest->test->name ?? 'Test unavailable',
                     'parameter_name' => $result->parameter_name,
                     'result_value' => $result->result_value,
                     'unit' => $result->unit,
@@ -235,9 +241,11 @@ class TestResultController extends Controller
                 }
 
                 // Confirm that the parameter belongs to this test.
-                $parameter = $visitTest->test->parameters()
-                    ->where('id', $parameterId)
-                    ->first();
+                $parameter = $visitTest->test
+                    ? $visitTest->test->parameters()
+                        ->where('id', $parameterId)
+                        ->first()
+                    : null;
 
                 if (!$parameter) {
                     continue;
@@ -294,7 +302,7 @@ class TestResultController extends Controller
                         'visit_code' => $visitTest->patientVisit->visit_code,
                         'patient_id' => $visitTest->patientVisit->patient_id,
                         'patient_name' => $patient->name,
-                        'test_name' => $visitTest->test->name,
+                        'test_name' => $visitTest->test->name ?? 'Test unavailable',
                         'parameter_name' => $result->parameter_name,
                         'result_value' => $result->result_value,
                         'unit' => $result->unit,
@@ -346,7 +354,7 @@ class TestResultController extends Controller
                         'visit_code' => $visitTest->patientVisit->visit_code,
                         'patient_id' => $visitTest->patientVisit->patient_id,
                         'patient_name' => $patient->name,
-                        'test_name' => $visitTest->test->name,
+                        'test_name' => $visitTest->test->name ?? 'Test unavailable',
                         'parameter_name' => $result->parameter_name,
                         'result_value' => $result->result_value,
                         'unit' => $result->unit,
@@ -362,14 +370,18 @@ class TestResultController extends Controller
 
             // The test is completed once every parameter has a
             // finalised result; otherwise it stays processing.
-            $allParametersDone = $visitTest->test->parameters->every(
-                function ($parameter) use ($visitTest) {
-                    return $visitTest->results()
-                        ->where('parameter_name', $parameter->parameter)
-                        ->whereNotNull('verified_at')
-                        ->exists();
-                }
-            );
+            $allParametersDone = $visitTest->test
+                ? $visitTest->test->parameters->every(
+                    function ($parameter) use ($visitTest) {
+                        return $visitTest->results()
+                            ->where('parameter_name', $parameter->parameter)
+                            ->whereNotNull('verified_at')
+                            ->exists();
+                    }
+                )
+                : $visitTest->results()
+                    ->whereNull('verified_at')
+                    ->doesntExist();
 
             $testCompleted = false;
             $completedVisitId = null;
@@ -500,7 +512,7 @@ class TestResultController extends Controller
                 newValues: array_merge($newValues, [
                     'result_id' => $result->id,
                     'visit_id' => $result->patientVisitTest->patient_visit_id,
-                    'test_name' => $result->patientVisitTest->test->name,
+                    'test_name' => $result->patientVisitTest->test->name ?? 'Test unavailable',
                 ])
             );
 
