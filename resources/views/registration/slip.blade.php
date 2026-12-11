@@ -114,10 +114,10 @@
             border-radius: 4px;
         }
 
-        /* Information Grid */
+        /* Information Grid: 4 details per row */
         .details {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             column-gap: 20px;
             row-gap: 15px;
             padding: 12px 6px 15px;
@@ -351,9 +351,13 @@
 
         /* Print */
         @media print {
+            /* margin: 0 removes the browser's default print
+               header and footer (date, title, URL, page number).
+               The .slip padding below keeps the content
+               away from the paper edges. */
             @page {
                 size: A4;
-                margin: 12mm;
+                margin: 0;
             }
 
             body {
@@ -390,6 +394,13 @@
             }
 
             .actions {
+                display: none !important;
+            }
+
+            /* The slip title and the footer note are screen-only;
+               the printed slip starts with Patient Information. */
+            .slip-title,
+            .footer {
                 display: none !important;
             }
 
@@ -472,43 +483,6 @@
         PATIENT REGISTRATION SLIP
     </div>
 
-    {{-- Registration Information --}}
-    <div class="section">
-
-        <div class="section-title">
-            Registration Information
-        </div>
-
-        <div class="details">
-
-            <div class="detail">
-                <strong>Patient ID:</strong>
-                <span>{{ $visit->patient->patient_code ?? 'N/A' }}</span>
-            </div>
-
-            <div class="detail">
-                <strong>Visit ID:</strong>
-                <span>{{ $visit->visit_code ?? 'N/A' }}</span>
-            </div>
-
-            <div class="detail">
-                <strong>Registration Date:</strong>
-                <span>
-                    {{ $visit->registration_date
-                        ? \Carbon\Carbon::parse($visit->registration_date)->format('d M Y')
-                        : 'N/A' }}
-                </span>
-            </div>
-
-            <div class="detail">
-                <strong>Payment Status:</strong>
-                <span>{{ ucfirst($visit->payment_status ?? 'unpaid') }}</span>
-            </div>
-
-        </div>
-
-    </div>
-
     {{-- Patient Information --}}
     <div class="section">
 
@@ -517,6 +491,11 @@
         </div>
 
         <div class="details">
+
+            <div class="detail">
+                <strong>Patient ID:</strong>
+                <span>{{ $visit->patient->patient_code ?? 'N/A' }}</span>
+            </div>
 
             <div class="detail">
                 <strong>Name:</strong>
@@ -559,6 +538,11 @@
             <div class="detail">
                 <strong>Address:</strong>
                 <span>{{ $visit->patient->address ?: 'N/A' }}</span>
+            </div>
+
+            <div class="detail">
+                <strong>Payment Status:</strong>
+                <span>{{ ucfirst($visit->payment_status ?? 'unpaid') }}</span>
             </div>
 
         </div>
