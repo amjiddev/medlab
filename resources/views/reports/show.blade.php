@@ -503,6 +503,11 @@
         <div class="info-grid">
 
             <div class="info-item">
+                <strong>Patient ID:</strong>
+                <span>{{ $visit->patient->patient_code ?? 'N/A' }}</span>
+            </div>
+
+            <div class="info-item">
                 <strong>Patient Name:</strong>
                 <span>{{ $visit->patient->name ?? 'N/A' }}</span>
             </div>

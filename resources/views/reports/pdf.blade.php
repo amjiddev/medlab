@@ -173,6 +173,13 @@
     <table class="info-table">
         <tr>
             <td>
+                <strong>Patient ID:</strong>
+                {{ $visit->patient->patient_code ?? 'N/A' }}
+            </td>
+        </tr>
+
+        <tr>
+            <td>
                 <strong>Patient Name:</strong>
                 {{ $visit->patient->name ?? 'N/A' }}
             </td>

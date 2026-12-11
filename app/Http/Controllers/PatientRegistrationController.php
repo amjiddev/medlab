@@ -73,7 +73,7 @@ class PatientRegistrationController extends Controller
             if (!$patient) {
 
                 $patient = Patient::create([
-                    'patient_code' => 'PAT-' . strtoupper(Str::random(8)),
+                    'patient_code' => Patient::nextPatientCode(),
                     'name' => $data['name'],
                     'phone' => $data['phone'] ?? null,
                     'phone_normalized' => $normalizedPhone,

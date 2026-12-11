@@ -393,7 +393,7 @@
                 <input
                     type="text"
                     name="search"
-                    placeholder="Search patient, Patient ID, Visit ID or test..."
+                    placeholder="Search patient, Patient ID or test..."
                     value="{{ $search }}"
                 >
 
@@ -480,7 +480,6 @@
 
                     <thead>
                         <tr>
-                            <th>Visit ID</th>
                             <th>Patient ID</th>
                             <th>Patient Name</th>
                             <th>Test Name</th>
@@ -497,10 +496,6 @@
                         @forelse($visitTests as $visitTest)
 
                             <tr>
-
-                                <td>
-                                    {{ $visitTest->patientVisit->visit_code ?? 'N/A' }}
-                                </td>
 
                                 <td>
                                     {{ $visitTest->patientVisit->patient->patient_code ?? 'N/A' }}
