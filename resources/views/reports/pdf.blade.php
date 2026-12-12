@@ -51,12 +51,11 @@
         }
 
         .section-title {
-            background: #ffffff;
-            padding: 6px 2px;
+            background: #e8f4f5;
+            padding: 8px;
             font-size: 14px;
             font-weight: bold;
             color: #111827;
-            border-bottom: 2px solid #111827;
             margin-top: 16px;
             margin-bottom: 8px;
         }
@@ -74,7 +73,7 @@
         }
 
         th {
-            background: #ffffff;
+            background: #f0f5f6;
             color: #111827;
         }
 
@@ -86,6 +85,8 @@
             color: #111827;
             font-weight: bold;
             font-size: 14px;
+            background: #e8f4f5;
+            padding: 6px 8px;
             margin-top: 15px;
             margin-bottom: 7px;
         }

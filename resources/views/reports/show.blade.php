@@ -103,10 +103,10 @@
             font-size: 16px;
             font-weight: bold;
             color: #111827;
-            background: #ffffff;
-            padding: 8px 2px 6px;
+            background: #e8f3f4;
+            padding: 10px 14px;
             margin: 22px 0 12px;
-            border-bottom: 2px solid #111827;
+            border-radius: 4px;
         }
 
         /* Patient Information - 4 Columns */
@@ -147,8 +147,10 @@
             font-size: 15px;
             font-weight: bold;
             color: #111827;
+            background: #e8f3f4;
             margin: 20px 0 10px;
-            padding-left: 2px;
+            padding: 8px 10px;
+            border-radius: 4px;
         }
 
         /* Results Table */
@@ -160,7 +162,7 @@
         }
 
         table th {
-            background: #ffffff;
+            background: #e8f3f4;
             color: #263238;
             font-weight: bold;
             text-align: left;
@@ -176,7 +178,7 @@
         }
 
         .remarks {
-            background: #ffffff;
+            background: #f8fafc;
             color: #64748b;
             font-size: 11px;
             font-style: italic;

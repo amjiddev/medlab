@@ -63,8 +63,8 @@
         }
 
         .receipt-number {
-            background: #ffffff;
-            color: #047857;
+            background: #ecfdf5;
+            color: #111827;
             padding: 12px;
             text-align: center;
             border-radius: 6px;
@@ -91,8 +91,8 @@
         }
 
         .amount-box {
-            background: #ffffff;
-            border: 1px solid #99f6e4;
+            background: #f0fdfa;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 20px;
             text-align: center;

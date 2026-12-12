@@ -93,10 +93,11 @@
             font-size: 19px;
             font-weight: bold;
             color: #111827;
+            background: #e8f3f4;
             letter-spacing: 1px;
-            padding: 12px 0;
+            padding: 12px;
             margin-bottom: 22px;
-            border-bottom: 1px solid #dce5e9;
+            border-radius: 4px;
         }
 
         /* Sections */
@@ -108,10 +109,10 @@
             font-size: 16px;
             font-weight: bold;
             color: #111827;
-            background: #ffffff;
-            padding: 8px 2px 6px;
+            background: #e8f3f4;
+            padding: 10px 14px;
             margin: 22px 0 12px;
-            border-bottom: 2px solid #111827;
+            border-radius: 4px;
         }
 
         /* Information Grid: 4 details per row */
@@ -153,7 +154,7 @@
         }
 
         table th {
-            background: #ffffff;
+            background: #e8f3f4;
             color: #263238;
             font-weight: bold;
             text-align: left;
