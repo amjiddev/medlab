@@ -19,7 +19,7 @@
 
         .header {
             text-align: center;
-            border-bottom: 3px solid #087e8b;
+            border-bottom: 3px solid #111827;
             padding-bottom: 12px;
             margin-bottom: 20px;
         }
@@ -32,7 +32,7 @@
         }
 
         .header h1 {
-            color: #087e8b;
+            color: #111827;
             font-size: 27px;
             margin: 0;
         }
@@ -47,14 +47,16 @@
             font-size: 17px;
             font-weight: bold;
             margin: 20px 0;
-            color: #087e8b;
+            color: #111827;
         }
 
         .section-title {
-            background: #e8f4f5;
-            padding: 8px;
+            background: #ffffff;
+            padding: 6px 2px;
+            font-size: 14px;
             font-weight: bold;
-            color: #087e8b;
+            color: #111827;
+            border-bottom: 2px solid #111827;
             margin-top: 16px;
             margin-bottom: 8px;
         }
@@ -72,7 +74,8 @@
         }
 
         th {
-            background: #f0f5f6;
+            background: #ffffff;
+            color: #111827;
         }
 
         .info-table td {
@@ -80,14 +83,15 @@
         }
 
         .test-heading {
-            color: #087e8b;
-            font-size: 13px;
+            color: #111827;
+            font-weight: bold;
+            font-size: 14px;
             margin-top: 15px;
             margin-bottom: 7px;
         }
 
         .verified {
-            color: #16804a;
+            color: #111827;
             font-weight: bold;
         }
 

@@ -30,7 +30,7 @@
 
         .header {
             text-align: center;
-            border-bottom: 2px solid #0f766e;
+            border-bottom: 2px solid #111827;
             padding-bottom: 20px;
             margin-bottom: 25px;
         }
@@ -43,7 +43,7 @@
         }
 
         .header h1 {
-            color: #0f766e;
+            color: #111827;
             font-size: 28px;
             margin-bottom: 8px;
         }
@@ -63,7 +63,7 @@
         }
 
         .receipt-number {
-            background: #ecfdf5;
+            background: #ffffff;
             color: #047857;
             padding: 12px;
             text-align: center;
@@ -91,7 +91,7 @@
         }
 
         .amount-box {
-            background: #f0fdfa;
+            background: #ffffff;
             border: 1px solid #99f6e4;
             border-radius: 8px;
             padding: 20px;
@@ -107,7 +107,7 @@
         }
 
         .amount-box strong {
-            color: #0f766e;
+            color: #111827;
             font-size: 30px;
         }
 

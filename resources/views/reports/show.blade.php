@@ -37,7 +37,7 @@
             justify-content: space-between;
             gap: 20px;
             padding: 5px 40px 18px;
-            border-bottom: 3px solid #087f8c;
+            border-bottom: 3px solid #111827;
             margin-bottom: 25px;
         }
 
@@ -64,7 +64,7 @@
         }
 
         .header-details h1 {
-            color: #087f8c;
+            color: #111827;
             font-size: 23px;
             font-weight: 700;
             margin-bottom: 8px;
@@ -91,7 +91,7 @@
             text-align: center;
             font-size: 19px;
             font-weight: bold;
-            color: #087f8c;
+            color: #111827;
             letter-spacing: 1px;
             padding: 12px 0;
             margin-bottom: 22px;
@@ -100,13 +100,13 @@
 
         /* Section Titles */
         .section-title {
-            font-size: 15px;
+            font-size: 16px;
             font-weight: bold;
-            color: #ffffff;
-            background: #087f8c;
-            padding: 10px 14px;
+            color: #111827;
+            background: #ffffff;
+            padding: 8px 2px 6px;
             margin: 22px 0 12px;
-            border-radius: 4px;
+            border-bottom: 2px solid #111827;
         }
 
         /* Patient Information - 4 Columns */
@@ -144,8 +144,9 @@
 
         /* Test Heading */
         .test-heading {
-            font-size: 14px;
-            color: #087f8c;
+            font-size: 15px;
+            font-weight: bold;
+            color: #111827;
             margin: 20px 0 10px;
             padding-left: 2px;
         }
@@ -159,7 +160,7 @@
         }
 
         table th {
-            background: #e8f3f4;
+            background: #ffffff;
             color: #263238;
             font-weight: bold;
             text-align: left;
@@ -175,7 +176,7 @@
         }
 
         .remarks {
-            background: #f8fafc;
+            background: #ffffff;
             color: #64748b;
             font-size: 11px;
             font-style: italic;
