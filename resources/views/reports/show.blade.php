@@ -125,7 +125,7 @@
             min-width: 0;
             font-size: 11px;
             line-height: 1.5;
-            white-space: nowrap;
+            overflow-wrap: anywhere;
         }
 
         .info-item strong {
@@ -138,8 +138,7 @@
         .info-item span {
             min-width: 0;
             color: #263238;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            overflow-wrap: anywhere;
         }
 
         /* Test Heading */
@@ -420,7 +419,7 @@
             }
 
             .info-item {
-                white-space: nowrap;
+                overflow-wrap: anywhere;
             }
 
             .action-buttons {
