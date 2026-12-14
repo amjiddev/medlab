@@ -70,6 +70,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
             margin-bottom: 12px;
         }
 
@@ -230,6 +231,12 @@
         </h3>
 
         <table>
+            <colgroup>
+                <col style="width: 40%">
+                <col style="width: 20%">
+                <col style="width: 15%">
+                <col style="width: 25%">
+            </colgroup>
             <thead>
                 <tr>
                     <th>Parameter</th>
@@ -295,6 +302,12 @@
             </h3>
 
             <table>
+                <colgroup>
+                    <col style="width: 40%">
+                    <col style="width: 20%">
+                    <col style="width: 15%">
+                    <col style="width: 25%">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>Parameter</th>
