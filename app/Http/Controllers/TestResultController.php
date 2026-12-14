@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PatientVisit;
 use App\Models\PatientVisitTest;
+use App\Models\SubTestParameter;
 use App\Models\TestResult;
 use App\Models\EmailLog;
 use App\Services\ActivityLogger;
@@ -79,6 +80,7 @@ class TestResultController extends Controller
             'patientVisit.patient',
             'patientVisit.doctor',
             'test.parameters',
+            'test.subTests.parameters',
             'results',
         ])->findOrFail($visitTestId);
 
@@ -86,11 +88,32 @@ class TestResultController extends Controller
     }
 
 
+    // Reference range for one parameter, by patient gender.
+    private function referenceRange($parameter, string $gender): string
+    {
+        if (in_array($gender, ['female', 'f'])) {
+
+            return $parameter->nr_female;
+
+        } elseif (in_array($gender, ['male', 'm'])) {
+
+            return $parameter->nr_male;
+
+        }
+
+        return 'Male: '
+            . ($parameter->nr_male ?: 'N/A')
+            . ' | Female: '
+            . ($parameter->nr_female ?: 'N/A');
+    }
+
+
     // Save a result using parameters configured in Test Management.
     public function store(Request $request, $visitTestId)
     {
         $validated = $request->validate([
-            'test_parameter_id' => ['required', 'integer'],
+            'test_parameter_id' => ['nullable', 'integer'],
+            'sub_test_parameter_id' => ['nullable', 'integer'],
             'result_value' => ['required', 'string', 'max:255'],
             'remarks' => ['nullable', 'string', 'max:2000'],
         ]);
@@ -100,6 +123,7 @@ class TestResultController extends Controller
             $visitTest = PatientVisitTest::with([
                 'patientVisit.patient',
                 'test.parameters',
+                'test.subTests.parameters',
             ])
                 ->lockForUpdate()
                 ->findOrFail($visitTestId);
@@ -110,10 +134,43 @@ class TestResultController extends Controller
                 ]);
             }
 
-            // Confirm that the selected parameter belongs to this test.
-            $parameter = $visitTest->test->parameters()
-                ->where('id', $validated['test_parameter_id'])
-                ->firstOrFail();
+            // A sub-test parameter is saved the same way as a main
+            // parameter, but the result is marked with the sub-test
+            // name so reports can group it under that sub-test.
+            $subTestName = null;
+
+            if (!empty($validated['sub_test_parameter_id'])) {
+
+                // Confirm that the sub-test parameter belongs
+                // to a sub-test of this test.
+                $subParameter = SubTestParameter::with('subTest')
+                    ->findOrFail($validated['sub_test_parameter_id']);
+
+                if (
+                    !$subParameter->subTest
+                    || $subParameter->subTest->test_id !== $visitTest->test_id
+                ) {
+                    throw ValidationException::withMessages([
+                        'result_value' => 'This parameter does not belong to this test.',
+                    ]);
+                }
+
+                $parameter = $subParameter;
+                $subTestName = $subParameter->subTest->name;
+
+            } else {
+
+                if (empty($validated['test_parameter_id'])) {
+                    throw ValidationException::withMessages([
+                        'result_value' => 'Select a parameter first.',
+                    ]);
+                }
+
+                // Confirm that the selected parameter belongs to this test.
+                $parameter = $visitTest->test->parameters()
+                    ->where('id', $validated['test_parameter_id'])
+                    ->firstOrFail();
+            }
 
             // Get patient information.
             $patient = $visitTest->patientVisit->patient;
@@ -123,25 +180,18 @@ class TestResultController extends Controller
                 $patient->gender ?? $patient->sex ?? ''
             ));
 
-            if (in_array($gender, ['female', 'f'])) {
-
-                $referenceRange = $parameter->nr_female;
-
-            } elseif (in_array($gender, ['male', 'm'])) {
-
-                $referenceRange = $parameter->nr_male;
-
-            } else {
-
-                $referenceRange = 'Male: '
-                    . ($parameter->nr_male ?: 'N/A')
-                    . ' | Female: '
-                    . ($parameter->nr_female ?: 'N/A');
-            }
+            $referenceRange = $this->referenceRange($parameter, $gender);
 
             // Prevent duplicate result entries for the same parameter.
+            // A main parameter and a sub-test parameter may share a
+            // name, so the sub-test name is part of the match.
             $existingResult = $visitTest->results()
                 ->where('parameter_name', $parameter->parameter)
+                ->when(
+                    $subTestName === null,
+                    fn ($query) => $query->whereNull('sub_test_name'),
+                    fn ($query) => $query->where('sub_test_name', $subTestName)
+                )
                 ->first();
 
             if ($existingResult) {
@@ -153,6 +203,7 @@ class TestResultController extends Controller
             // Automatically get parameter details from Test Management.
             $data = [
                 'parameter_name' => $parameter->parameter,
+                'sub_test_name' => $subTestName,
                 'result_value' => $validated['result_value'],
                 'unit' => $parameter->unit,
                 'reference_range' => $referenceRange,
@@ -213,6 +264,9 @@ class TestResultController extends Controller
             'results' => ['nullable', 'array'],
             'results.*.result_value' => ['nullable', 'string', 'max:255'],
             'results.*.remarks' => ['nullable', 'string', 'max:2000'],
+            'sub_results' => ['nullable', 'array'],
+            'sub_results.*.result_value' => ['nullable', 'string', 'max:255'],
+            'sub_results.*.remarks' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $outcome = DB::transaction(function () use ($validated, $visitTestId) {
@@ -220,6 +274,7 @@ class TestResultController extends Controller
             $visitTest = PatientVisitTest::with([
                 'patientVisit.patient',
                 'test.parameters',
+                'test.subTests.parameters',
             ])
                 ->lockForUpdate()
                 ->findOrFail($visitTestId);
@@ -252,8 +307,10 @@ class TestResultController extends Controller
                 }
 
                 // Skip parameters that already have a result.
+                // Main parameters have no sub-test name.
                 $existingResult = $visitTest->results()
                     ->where('parameter_name', $parameter->parameter)
+                    ->whereNull('sub_test_name')
                     ->first();
 
                 if ($existingResult) {
@@ -278,6 +335,7 @@ class TestResultController extends Controller
 
                 $data = [
                     'parameter_name' => $parameter->parameter,
+                    'sub_test_name' => null,
                     'result_value' => $resultValue,
                     'unit' => $parameter->unit,
                     'reference_range' => $referenceRange,
@@ -303,6 +361,87 @@ class TestResultController extends Controller
                         'patient_id' => $visitTest->patientVisit->patient_id,
                         'patient_name' => $patient->name,
                         'test_name' => $visitTest->test->name ?? 'Test unavailable',
+                        'parameter_name' => $result->parameter_name,
+                        'result_value' => $result->result_value,
+                        'unit' => $result->unit,
+                        'reference_range' => $result->reference_range,
+                        'result_status' => $result->result_status,
+                    ]
+                );
+
+                $saved++;
+            }
+
+            // Save sub-test results the same way as main results,
+            // marked with the sub-test name for report grouping.
+            foreach ($validated['sub_results'] ?? [] as $subParameterId => $input) {
+
+                $resultValue = trim($input['result_value'] ?? '');
+
+                if ($resultValue === '') {
+                    continue;
+                }
+
+                // Confirm that the sub-test parameter belongs
+                // to a sub-test of this test.
+                $subParameter = SubTestParameter::with('subTest')
+                    ->find($subParameterId);
+
+                if (
+                    !$subParameter
+                    || !$subParameter->subTest
+                    || $subParameter->subTest->test_id !== $visitTest->test_id
+                ) {
+                    continue;
+                }
+
+                $subTestName = $subParameter->subTest->name;
+
+                // Skip sub-test parameters that already have a result.
+                $existingResult = $visitTest->results()
+                    ->where('parameter_name', $subParameter->parameter)
+                    ->where('sub_test_name', $subTestName)
+                    ->first();
+
+                if ($existingResult) {
+                    continue;
+                }
+
+                $referenceRange = $this->referenceRange(
+                    $subParameter,
+                    $gender
+                );
+
+                $data = [
+                    'parameter_name' => $subParameter->parameter,
+                    'sub_test_name' => $subTestName,
+                    'result_value' => $resultValue,
+                    'unit' => $subParameter->unit,
+                    'reference_range' => $referenceRange,
+                    'remarks' => $input['remarks'] ?? null,
+                    'result_status' => 'pending',
+                ];
+
+                $result = $visitTest->results()->create($data);
+
+                // Activity log.
+                ActivityLogger::log(
+                    action: 'created',
+                    module: 'Test Results',
+                    description: 'New test result parameter added: '
+                        . $result->parameter_name
+                        . ' (' . $subTestName . ')'
+                        . ' for patient: '
+                        . $patient->name,
+                    newValues: [
+                        'result_id' => $result->id,
+                        'visit_test_id' => $visitTest->id,
+                        'visit_id' => $visitTest->patient_visit_id,
+                        'visit_code' => $visitTest->patientVisit->visit_code,
+                        'patient_id' => $visitTest->patientVisit->patient_id,
+                        'patient_name' => $patient->name,
+                        'test_name' => $visitTest->test->name ?? 'Test unavailable',
+                        'sub_test_name' => $subTestName,
                         'parameter_name' => $result->parameter_name,
                         'result_value' => $result->result_value,
                         'unit' => $result->unit,
@@ -368,20 +507,43 @@ class TestResultController extends Controller
                 $finalised++;
             }
 
-            // The test is completed once every parameter has a
-            // finalised result; otherwise it stays processing.
-            $allParametersDone = $visitTest->test
-                ? $visitTest->test->parameters->every(
+            // The test is completed once every main parameter and
+            // every sub-test parameter has a finalised result;
+            // otherwise it stays processing.
+            if (!$visitTest->test) {
+
+                $allParametersDone = $visitTest->results()
+                    ->whereNull('verified_at')
+                    ->doesntExist();
+
+            } else {
+
+                $allMainDone = $visitTest->test->parameters->every(
                     function ($parameter) use ($visitTest) {
                         return $visitTest->results()
                             ->where('parameter_name', $parameter->parameter)
+                            ->whereNull('sub_test_name')
                             ->whereNotNull('verified_at')
                             ->exists();
                     }
-                )
-                : $visitTest->results()
-                    ->whereNull('verified_at')
-                    ->doesntExist();
+                );
+
+                $allSubDone = $visitTest->test->subTests->every(
+                    function ($subTest) use ($visitTest) {
+                        return $subTest->parameters->every(
+                            function ($parameter) use ($visitTest, $subTest) {
+                                return $visitTest->results()
+                                    ->where('parameter_name', $parameter->parameter)
+                                    ->where('sub_test_name', $subTest->name)
+                                    ->whereNotNull('verified_at')
+                                    ->exists();
+                            }
+                        );
+                    }
+                );
+
+                $allParametersDone = $allMainDone && $allSubDone;
+            }
 
             $testCompleted = false;
             $completedVisitId = null;

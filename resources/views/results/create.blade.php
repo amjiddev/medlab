@@ -111,6 +111,14 @@
             overflow: hidden;
         }
 
+        /* Sub Test Heading */
+
+        .subtest-heading {
+            margin: 22px 0 4px;
+            font-size: 16px;
+            color: #073b4c;
+        }
+
         .parameter-heading {
             display: flex;
             justify-content: space-between;
@@ -497,9 +505,30 @@
     <div class="panel">
 
         @php
+            // A main parameter matches only results with no
+            // sub-test name; a sub-test parameter matches only
+            // results saved under its own sub-test name.
+            $mainResultFor = function ($parameter) use ($visitTest) {
+                return $visitTest->results->first(function ($result) use ($parameter) {
+                    return $result->parameter_name === $parameter->parameter
+                        && $result->sub_test_name === null;
+                });
+            };
+
             $hasPendingParameter = $visitTest->test
-                ? $visitTest->test->parameters->contains(function ($parameter) use ($visitTest) {
-                    return !$visitTest->results->firstWhere('parameter_name', $parameter->parameter);
+                ? $visitTest->test->parameters->contains(function ($parameter) use ($mainResultFor) {
+                    return !$mainResultFor($parameter);
+                })
+                : false;
+
+            $hasPendingSubParameter = $visitTest->test
+                ? $visitTest->test->subTests->contains(function ($subTest) use ($visitTest) {
+                    return $subTest->parameters->contains(function ($parameter) use ($visitTest, $subTest) {
+                        return !$visitTest->results->first(function ($result) use ($parameter, $subTest) {
+                            return $result->parameter_name === $parameter->parameter
+                                && $result->sub_test_name === $subTest->name;
+                        });
+                    });
                 })
                 : false;
 
@@ -547,8 +576,7 @@
 
                 }
 
-                $existingResult = $visitTest->results
-                    ->firstWhere('parameter_name', $parameter->parameter);
+                $existingResult = $mainResultFor($parameter);
             @endphp
 
             <div class="parameter-card">
@@ -728,7 +756,213 @@
 
         @endforelse
 
-            @if($hasPendingParameter || $hasUnverifiedResult)
+        {{-- Sub Test Parameters & Results --}}
+        @foreach($visitTest->test?->subTests ?? [] as $subTest)
+
+            <h4 class="subtest-heading">
+                {{ $subTest->name }}
+            </h4>
+
+            @foreach($subTest->parameters as $parameter)
+
+            @php
+                $patient = $visitTest->patientVisit->patient;
+
+                $gender = strtolower(trim(
+                    $patient->gender ?? $patient->sex ?? ''
+                ));
+
+                if (in_array($gender, ['female', 'f'])) {
+
+                    $referenceRange = $parameter->nr_female;
+
+                } elseif (in_array($gender, ['male', 'm'])) {
+
+                    $referenceRange = $parameter->nr_male;
+
+                } else {
+
+                    $referenceRange = 'Male: '
+                        . ($parameter->nr_male ?: 'N/A')
+                        . ' | Female: '
+                        . ($parameter->nr_female ?: 'N/A');
+
+                }
+
+                $existingResult = $visitTest->results->first(function ($result) use ($parameter, $subTest) {
+                    return $result->parameter_name === $parameter->parameter
+                        && $result->sub_test_name === $subTest->name;
+                });
+            @endphp
+
+            <div class="parameter-card">
+
+                <div class="parameter-heading">
+
+                    <h4>
+                        {{ $parameter->parameter }}
+                    </h4>
+
+                    @if($existingResult)
+
+                        @if(!$existingResult->verified_at)
+                            <span class="pending">Result Added</span>
+                        @endif
+
+                    @else
+
+                        <span class="pending">Awaiting Result</span>
+
+                    @endif
+
+                </div>
+
+                <div class="parameter-scroll">
+
+                    <div class="parameter-entry-grid">
+
+                        <!-- Parameter Name -->
+                        <div class="parameter-field">
+
+                            <label>Parameter Name</label>
+
+                            <div class="parameter-value">
+                                {{ $parameter->parameter }}
+                            </div>
+
+                        </div>
+
+                        <!-- Unit -->
+                        <div class="parameter-field">
+
+                            <label>Unit</label>
+
+                            <div class="parameter-value">
+                                {{ $parameter->unit ?: 'N/A' }}
+                            </div>
+
+                        </div>
+
+                        <!-- Reference Range -->
+                        <div class="parameter-field">
+
+                            <label>Reference Range</label>
+
+                            <div class="parameter-value">
+                                {{ $referenceRange ?: 'Not defined' }}
+                            </div>
+
+                        </div>
+
+                        <!-- Patient Gender -->
+                        <div class="parameter-field">
+
+                            <label>Patient Gender</label>
+
+                            <div class="parameter-value">
+                                {{ $patient->gender ?? $patient->sex ?? 'Not specified' }}
+                            </div>
+
+                        </div>
+
+                        @if($existingResult)
+
+                            <!-- Existing Result Value -->
+                            <div class="parameter-field">
+
+                                <label>Result Value</label>
+
+                                <div class="parameter-value">
+                                    {{ $existingResult->result_value ?? 'Not entered' }}
+                                    {{ $existingResult->unit }}
+                                </div>
+
+                            </div>
+
+                            <!-- Existing Remarks -->
+                            <div class="parameter-field">
+
+                                <label>Remarks</label>
+
+                                <div class="parameter-value">
+                                    {{ $existingResult->remarks ?: 'N/A' }}
+                                </div>
+
+                            </div>
+
+                            @if(!$existingResult->verified_at)
+
+                                <!-- Existing Result Actions -->
+                                <div class="parameter-field">
+
+                                    <label>Action</label>
+
+                                    <div class="actions">
+
+                                        <a class="edit-btn" href="{{ route('results.edit', $existingResult->id) }}">
+                                            Edit
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            @endif
+
+                        @else
+
+                            <!-- Result Value -->
+                            <div class="parameter-field">
+
+                                <label>Result Value *</label>
+
+                                <input
+                                    type="text"
+                                    name="sub_results[{{ $parameter->id }}][result_value]"
+                                    value="{{ old('sub_results.' . $parameter->id . '.result_value') }}"
+                                    placeholder="Enter result"
+                                >
+
+                            </div>
+
+                            <!-- Remarks -->
+                            <div class="parameter-field">
+
+                                <label>Remarks</label>
+
+                                <input
+                                    type="text"
+                                    name="sub_results[{{ $parameter->id }}][remarks]"
+                                    value="{{ old('sub_results.' . $parameter->id . '.remarks') }}"
+                                    placeholder="Enter remarks"
+                                >
+
+                            </div>
+
+                            <!-- Save Note -->
+                            <div class="parameter-field">
+
+                                <label>Action</label>
+
+                                <span style="color:#94a3b8;font-size:12px;">
+                                    Saved with Save All
+                                </span>
+
+                            </div>
+
+                        @endif
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            @endforeach
+
+        @endforeach
+
+            @if($hasPendingParameter || $hasPendingSubParameter || $hasUnverifiedResult)
 
                 <div class="save-all-row">
 
@@ -755,6 +989,14 @@
             <div class="result-row">
 
                 <div class="result-line">
+
+                    @if($result->sub_test_name)
+
+                        <span>
+                            {{ $result->sub_test_name }}:
+                        </span>
+
+                    @endif
 
                     <strong>
                         {{ $result->parameter_name }}

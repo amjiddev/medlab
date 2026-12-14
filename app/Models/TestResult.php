@@ -13,6 +13,7 @@ class TestResult extends Model
     protected $fillable = [
         'patient_visit_test_id',
         'parameter_name',
+        'sub_test_name',
         'result_value',
         'unit',
         'reference_range',

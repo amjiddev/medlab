@@ -143,6 +143,7 @@ class ReportHistoryController extends Controller
             'patient',
             'doctor',
             'visitTests.test',
+            'visitTests.test.subTests.parameters',
             'visitTests.results.verifier',
         ])->findOrFail($visitId);
 
@@ -174,6 +175,7 @@ class ReportHistoryController extends Controller
             'patient',
             'doctor',
             'visitTests.test',
+            'visitTests.test.subTests.parameters',
             'visitTests.results.verifier',
         ])->findOrFail($visitId);
 

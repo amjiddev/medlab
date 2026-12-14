@@ -52,6 +52,45 @@ class TestController extends Controller
     }
 
     /**
+     * Clean and prepare sub-tests with their parameter rows.
+     * A sub-test is kept only when it has a name and at least
+     * one named parameter, mirroring prepareParameters().
+     */
+    private function prepareSubTests(array $subTests): array
+    {
+        $prepared = [];
+
+        foreach ($subTests as $subTest) {
+
+            if (!is_array($subTest)) {
+                continue;
+            }
+
+            $name = trim($subTest['name'] ?? '');
+
+            if ($name === '') {
+                continue;
+            }
+
+            $parameters = $this->prepareParameters(
+                $subTest['parameters'] ?? []
+            );
+
+            if (empty($parameters)) {
+                continue;
+            }
+
+            $prepared[] = [
+                'name' => $name,
+                'sort_order' => count($prepared),
+                'parameters' => $parameters,
+            ];
+        }
+
+        return $prepared;
+    }
+
+    /**
      * Display all laboratory tests with their parameters.
      */
     public function index(Request $request)
@@ -64,7 +103,7 @@ class TestController extends Controller
             $perPage = 10;
         }
 
-        $tests = Test::with('parameters')
+        $tests = Test::with(['parameters', 'subTests.parameters'])
             ->when($search, function ($query, $search) {
 
                 $query->where(function ($q) use ($search) {
@@ -74,6 +113,22 @@ class TestController extends Controller
                         ->orWhere('category', 'like', "%{$search}%")
 
                         ->orWhereHas('parameters', function ($parameterQuery) use ($search) {
+                            $parameterQuery->where(
+                                'parameter',
+                                'like',
+                                "%{$search}%"
+                            );
+                        })
+
+                        ->orWhereHas('subTests', function ($subTestQuery) use ($search) {
+                            $subTestQuery->where(
+                                'name',
+                                'like',
+                                "%{$search}%"
+                            );
+                        })
+
+                        ->orWhereHas('subTests.parameters', function ($parameterQuery) use ($search) {
                             $parameterQuery->where(
                                 'parameter',
                                 'like',
@@ -169,6 +224,46 @@ class TestController extends Controller
                 'string',
                 'max:100',
             ],
+
+            'sub_tests' => [
+                'nullable',
+                'array',
+            ],
+
+            'sub_tests.*.name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'sub_tests.*.parameters' => [
+                'nullable',
+                'array',
+            ],
+
+            'sub_tests.*.parameters.*.parameter' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'sub_tests.*.parameters.*.unit' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'sub_tests.*.parameters.*.nr_male' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'sub_tests.*.parameters.*.nr_female' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ]);
 
         $data['is_active'] = $request->boolean('is_active', true);
@@ -177,16 +272,32 @@ class TestController extends Controller
             $request->input('parameters', [])
         );
 
-        DB::transaction(function () use ($data, $parameters) {
+        $subTests = $this->prepareSubTests(
+            $request->input('sub_tests', [])
+        );
+
+        DB::transaction(function () use ($data, $parameters, $subTests) {
 
             $testData = collect($data)
-                ->except('parameters')
+                ->except(['parameters', 'sub_tests'])
                 ->all();
 
             $test = Test::create($testData);
 
             if (!empty($parameters)) {
                 $test->parameters()->createMany($parameters);
+            }
+
+            foreach ($subTests as $subTest) {
+
+                $parameters = $subTest['parameters'];
+
+                $createdSubTest = $test->subTests()->create([
+                    'name' => $subTest['name'],
+                    'sort_order' => $subTest['sort_order'],
+                ]);
+
+                $createdSubTest->parameters()->createMany($parameters);
             }
 
             ActivityLogger::log(
@@ -207,7 +318,7 @@ class TestController extends Controller
      */
     public function edit($id)
     {
-        $test = Test::with('parameters')
+        $test = Test::with(['parameters', 'subTests.parameters'])
             ->findOrFail($id);
 
         return view('tests.edit', compact('test'));
@@ -292,6 +403,46 @@ class TestController extends Controller
                 'string',
                 'max:100',
             ],
+
+            'sub_tests' => [
+                'nullable',
+                'array',
+            ],
+
+            'sub_tests.*.name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'sub_tests.*.parameters' => [
+                'nullable',
+                'array',
+            ],
+
+            'sub_tests.*.parameters.*.parameter' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'sub_tests.*.parameters.*.unit' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'sub_tests.*.parameters.*.nr_male' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
+
+            'sub_tests.*.parameters.*.nr_female' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ]);
 
         $data['is_active'] = $request->boolean('is_active');
@@ -300,10 +451,15 @@ class TestController extends Controller
             $request->input('parameters', [])
         );
 
+        $subTests = $this->prepareSubTests(
+            $request->input('sub_tests', [])
+        );
+
         DB::transaction(function () use (
             $test,
             $data,
             $parameters,
+            $subTests,
             $request
         ) {
 
@@ -311,7 +467,7 @@ class TestController extends Controller
 
             // Update main test details.
             $testData = collect($data)
-                ->except('parameters')
+                ->except(['parameters', 'sub_tests'])
                 ->all();
 
             $test->update($testData);
@@ -328,6 +484,29 @@ class TestController extends Controller
                 // Save newly submitted parameter records.
                 if (!empty($parameters)) {
                     $test->parameters()->createMany($parameters);
+                }
+            }
+
+            /*
+             * Replace sub-tests only when the edit form
+             * explicitly submits the sub-tests section.
+             * Deleting a sub-test also deletes its parameters
+             * through the foreign key cascade.
+             */
+            if ($request->boolean('sub_tests_submitted')) {
+
+                $test->subTests()->delete();
+
+                foreach ($subTests as $subTest) {
+
+                    $createdSubTest = $test->subTests()->create([
+                        'name' => $subTest['name'],
+                        'sort_order' => $subTest['sort_order'],
+                    ]);
+
+                    $createdSubTest->parameters()->createMany(
+                        $subTest['parameters']
+                    );
                 }
             }
 

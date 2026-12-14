@@ -41,4 +41,11 @@ class Test extends Model
         return $this->hasMany(TestParameter::class)->orderBy('id');
     }
 
+    public function subTests()
+    {
+        return $this->hasMany(SubTest::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
 }

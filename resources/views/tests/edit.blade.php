@@ -174,6 +174,56 @@
             color: white;
         }
 
+        /* Sub Test Section */
+
+        .subtest-block {
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #dbe5ef;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .subtest-heading {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 12px;
+        }
+
+        .subtest-heading .parameter-field {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .subtest-parameters {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .add-sub-parameter-btn {
+            margin-top: 12px;
+            padding: 8px 14px;
+            background: #e8f1ff;
+            color: #2563a8;
+            border: 1px solid #bfd9f5;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .add-sub-parameter-btn:hover {
+            background: #d6e7ff;
+        }
+
+        .subtest-hint {
+            color: #84939c;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
         .checkbox-group {
             display: flex;
             align-items: center;
@@ -343,6 +393,23 @@
                     ]
                 ];
             }
+
+            $existingSubTests = old(
+                'sub_tests',
+                $test->subTests->map(function ($subTest) {
+                    return [
+                        'name' => $subTest->name,
+                        'parameters' => $subTest->parameters->map(function ($parameter) {
+                            return [
+                                'parameter' => $parameter->parameter,
+                                'unit' => $parameter->unit,
+                                'nr_male' => $parameter->nr_male,
+                                'nr_female' => $parameter->nr_female,
+                            ];
+                        })->toArray(),
+                    ];
+                })->toArray()
+            );
         @endphp
 
         <form action="{{ route('tests.update', $test->id) }}" method="POST">
@@ -352,6 +419,9 @@
 
             {{-- Tell controller that parameters were submitted --}}
             <input type="hidden" name="parameters_submitted" value="1">
+
+            {{-- Tell controller that sub-tests were submitted --}}
+            <input type="hidden" name="sub_tests_submitted" value="1">
 
             <div class="form-grid">
 
@@ -496,6 +566,136 @@
                         @endforeach
 
                     </div>
+
+                </div>
+
+                {{-- Sub Test and Parameter --}}
+
+                <div class="parameter-section">
+
+                    <div class="parameter-heading">
+
+                        <h3>Sub Test and Parameter</h3>
+
+                        <button
+                            type="button"
+                            class="add-row-btn"
+                            id="addSubTestBtn"
+                            title="Add Sub Laboratory Test"
+                            aria-label="Add Sub Laboratory Test"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+                    <div id="subTestContainer">
+
+                        @foreach($existingSubTests as $subIndex => $subTest)
+
+                            <div class="subtest-block">
+
+                                <div class="subtest-heading">
+
+                                    <div class="parameter-field">
+                                        <label>Sub Test Name</label>
+
+                                        <input
+                                            type="text"
+                                            name="sub_tests[{{ $subIndex }}][name]"
+                                            value="{{ $subTest['name'] ?? '' }}"
+                                            placeholder="Example: Physical Examination"
+                                        >
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="remove-row-btn remove-subtest-btn"
+                                        title="Remove this sub test"
+                                        aria-label="Remove this sub test"
+                                    >
+                                        &times;
+                                    </button>
+
+                                </div>
+
+                                <div class="parameter-container subtest-parameters">
+
+                                    @foreach($subTest['parameters'] as $paramIndex => $parameter)
+
+                                        <div class="parameter-row">
+
+                                            <div class="parameter-field">
+                                                <label>Parameter</label>
+                                                <input
+                                                    type="text"
+                                                    name="sub_tests[{{ $subIndex }}][parameters][{{ $paramIndex }}][parameter]"
+                                                    value="{{ $parameter['parameter'] ?? '' }}"
+                                                    placeholder="Example: Appearance"
+                                                >
+                                            </div>
+
+                                            <div class="parameter-field">
+                                                <label>Unit</label>
+                                                <input
+                                                    type="text"
+                                                    name="sub_tests[{{ $subIndex }}][parameters][{{ $paramIndex }}][unit]"
+                                                    value="{{ $parameter['unit'] ?? '' }}"
+                                                    placeholder="Example: /HPF"
+                                                >
+                                            </div>
+
+                                            <div class="parameter-field">
+                                                <label>NR (Male)</label>
+                                                <input
+                                                    type="text"
+                                                    name="sub_tests[{{ $subIndex }}][parameters][{{ $paramIndex }}][nr_male]"
+                                                    value="{{ $parameter['nr_male'] ?? '' }}"
+                                                    placeholder="Example: Clear"
+                                                >
+                                            </div>
+
+                                            <div class="parameter-field">
+                                                <label>NR (Female)</label>
+                                                <input
+                                                    type="text"
+                                                    name="sub_tests[{{ $subIndex }}][parameters][{{ $paramIndex }}][nr_female]"
+                                                    value="{{ $parameter['nr_female'] ?? '' }}"
+                                                    placeholder="Example: Clear"
+                                                >
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                class="remove-row-btn"
+                                                title="Remove Parameter"
+                                                aria-label="Remove Parameter"
+                                            >
+                                                &times;
+                                            </button>
+
+                                        </div>
+
+                                    @endforeach
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="add-sub-parameter-btn"
+                                >
+                                    + Add Parameter
+                                </button>
+
+                            </div>
+
+                        @endforeach
+
+                    </div>
+
+                    <p class="subtest-hint">
+                        Sub tests have no separate price or processing time — they are part of this test.
+                    </p>
 
                 </div>
 
@@ -660,6 +860,219 @@ document.addEventListener('DOMContentLoaded', function () {
                 row.remove();
             }
         });
+
+    });
+
+    // Sub tests: each block has its own name and parameter rows.
+    const subTestContainer = document.getElementById('subTestContainer');
+    const addSubTestButton = document.getElementById('addSubTestBtn');
+
+    // Next free sub-test index, from the highest index already
+    // in the form, so a removed block never causes a clash.
+    function nextSubTestIndex() {
+
+        let highest = -1;
+
+        subTestContainer
+            .querySelectorAll('.subtest-block input[name^="sub_tests["]')
+            .forEach(function (input) {
+
+                const match = input.name.match(/sub_tests\[(\d+)\]/);
+
+                if (match) {
+                    highest = Math.max(highest, parseInt(match[1], 10));
+                }
+
+            });
+
+        return highest + 1;
+    }
+
+    function createSubParameterRow(subIndex, paramIndex) {
+
+        const row = document.createElement('div');
+
+        row.className = 'parameter-row';
+
+        row.innerHTML = `
+            <div class="parameter-field">
+                <label>Parameter</label>
+                <input
+                    type="text"
+                    name="sub_tests[${subIndex}][parameters][${paramIndex}][parameter]"
+                    placeholder="Example: Appearance"
+                >
+            </div>
+
+            <div class="parameter-field">
+                <label>Unit</label>
+                <input
+                    type="text"
+                    name="sub_tests[${subIndex}][parameters][${paramIndex}][unit]"
+                    placeholder="Example: /HPF"
+                >
+            </div>
+
+            <div class="parameter-field">
+                <label>NR (Male)</label>
+                <input
+                    type="text"
+                    name="sub_tests[${subIndex}][parameters][${paramIndex}][nr_male]"
+                    placeholder="Example: Clear"
+                >
+            </div>
+
+            <div class="parameter-field">
+                <label>NR (Female)</label>
+                <input
+                    type="text"
+                    name="sub_tests[${subIndex}][parameters][${paramIndex}][nr_female]"
+                    placeholder="Example: Clear"
+                >
+            </div>
+
+            <button
+                type="button"
+                class="remove-row-btn"
+                title="Remove Parameter"
+                aria-label="Remove Parameter"
+            >
+                &times;
+            </button>
+        `;
+
+        return row;
+    }
+
+    function createSubTestBlock(subIndex) {
+
+        const block = document.createElement('div');
+
+        block.className = 'subtest-block';
+
+        block.innerHTML = `
+            <div class="subtest-heading">
+                <div class="parameter-field">
+                    <label>Sub Test Name</label>
+                    <input
+                        type="text"
+                        name="sub_tests[${subIndex}][name]"
+                        placeholder="Example: Physical Examination"
+                    >
+                </div>
+
+                <button
+                    type="button"
+                    class="remove-row-btn remove-subtest-btn"
+                    title="Remove this sub test"
+                    aria-label="Remove this sub test"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="parameter-container subtest-parameters"></div>
+
+            <button
+                type="button"
+                class="add-sub-parameter-btn"
+            >
+                + Add Parameter
+            </button>
+        `;
+
+        block
+            .querySelector('.subtest-parameters')
+            .appendChild(createSubParameterRow(subIndex, 0));
+
+        return block;
+    }
+
+    addSubTestButton.addEventListener('click', function () {
+
+        subTestContainer.appendChild(
+            createSubTestBlock(nextSubTestIndex())
+        );
+
+    });
+
+    subTestContainer.addEventListener('click', function (event) {
+
+        const removeSubTestButton = event.target.closest('.remove-subtest-btn');
+
+        if (removeSubTestButton) {
+
+            const block = removeSubTestButton.closest('.subtest-block');
+
+            if (block) {
+                block.remove();
+            }
+
+            return;
+        }
+
+        const addParameterButton = event.target.closest('.add-sub-parameter-btn');
+
+        if (addParameterButton) {
+
+            const block = addParameterButton.closest('.subtest-block');
+            const parametersBox = block.querySelector('.subtest-parameters');
+
+            // Read the sub-test index from the block's own name
+            // input, so rows always land under the same sub-test
+            // even after a block was removed.
+            const nameInput = block.querySelector(
+                'input[name^="sub_tests["][name$="[name]"]'
+            );
+            const subIndex = nameInput
+                ? nameInput.name.match(/sub_tests\[(\d+)\]/)[1]
+                : 0;
+
+            // Next free parameter index in this block.
+            let paramIndex = 0;
+
+            parametersBox
+                .querySelectorAll('.parameter-row input[name*="[parameter]"]')
+                .forEach(function (input) {
+
+                    const match = input.name.match(/\[parameters\]\[(\d+)\]/);
+
+                    if (match) {
+                        paramIndex = Math.max(
+                            paramIndex,
+                            parseInt(match[1], 10) + 1
+                        );
+                    }
+
+                });
+
+            parametersBox.appendChild(
+                createSubParameterRow(subIndex, paramIndex)
+            );
+
+            return;
+        }
+
+        const removeButton = event.target.closest('.remove-row-btn');
+
+        if (!removeButton) {
+            return;
+        }
+
+        const parametersBox = removeButton.closest('.subtest-parameters');
+
+        if (!parametersBox) {
+            return;
+        }
+
+        const rows = parametersBox.querySelectorAll('.parameter-row');
+
+        if (rows.length <= 1) {
+            alert('At least one parameter row is required.');
+            return;
+        }
+
+        removeButton.closest('.parameter-row').remove();
 
     });
 

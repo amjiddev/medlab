@@ -242,7 +242,7 @@
             </thead>
 
             <tbody>
-                @foreach($visitTest->results as $result)
+                @foreach($visitTest->results->whereNull('sub_test_name') as $result)
 
                     <tr>
                         <td>{{ $result->parameter_name }}</td>
@@ -268,6 +268,73 @@
                 @endforeach
             </tbody>
         </table>
+
+        {{-- Sub-test results under their own heading, in the
+             order of the test's sub-tests. Results saved under
+             a sub-test name that no longer exists (renamed or
+             removed after saving) still show, last. --}}
+        @php
+            $subResultGroups = $visitTest->results
+                ->whereNotNull('sub_test_name')
+                ->groupBy('sub_test_name');
+
+            $subTestOrder = ($visitTest->test?->subTests ?? collect())
+                ->pluck('name')
+                ->all();
+
+            $subResultGroups = $subResultGroups->sortBy(
+                function ($results, $name) use ($subTestOrder) {
+                    $position = array_search($name, $subTestOrder);
+                    return $position === false ? 999 : $position;
+                }
+            );
+        @endphp
+
+        @foreach($subResultGroups as $subTestName => $subResults)
+
+            <h3 class="test-heading">
+                {{ $subTestName }}
+            </h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Result</th>
+                        <th>Unit</th>
+                        <th>Reference Range</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($subResults as $result)
+
+                        <tr>
+                            <td>{{ $result->parameter_name }}</td>
+
+                            <td>
+                                <strong>{{ $result->result_value }}</strong>
+                            </td>
+
+                            <td>{{ $result->unit ?? '-' }}</td>
+
+                            <td>{{ $result->reference_range ?? '-' }}</td>
+                        </tr>
+
+                        @if($result->remarks)
+                            <tr>
+                                <td colspan="4">
+                                    <strong>Remarks:</strong>
+                                    {{ $result->remarks }}
+                                </td>
+                            </tr>
+                        @endif
+
+                    @endforeach
+                </tbody>
+            </table>
+
+        @endforeach
 
     @endforeach
 
