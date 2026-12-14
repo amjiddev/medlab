@@ -100,22 +100,33 @@
 
         /* Section Titles */
         .section-title {
-            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
             font-weight: bold;
             color: #111827;
             background: #e8f3f4;
-            padding: 10px 14px;
-            margin: 22px 0 12px;
+            padding: 7px 12px;
+            margin: 12px 0 8px;
             border-radius: 4px;
         }
 
-        /* Patient Information - 4 Columns */
+        .section-title .section-date {
+            font-size: 10px;
+            font-weight: normal;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        /* Patient Information - 2 Columns */
         .info-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            column-gap: 12px;
-            row-gap: 22px;
-            padding: 20px 6px 25px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 16px;
+            row-gap: 10px;
+            padding: 10px 6px 12px;
         }
 
         .info-item {
@@ -123,7 +134,7 @@
             align-items: baseline;
             gap: 4px;
             min-width: 0;
-            font-size: 11px;
+            font-size: 10px;
             line-height: 1.5;
             overflow-wrap: anywhere;
         }
@@ -132,7 +143,7 @@
             display: inline;
             flex: 0 0 auto;
             color: #475569;
-            font-size: 11px;
+            font-size: 10px;
         }
 
         .info-item span {
@@ -143,12 +154,12 @@
 
         /* Test Heading */
         .test-heading {
-            font-size: 15px;
+            font-size: 13px;
             font-weight: bold;
             color: #111827;
             background: #e8f3f4;
-            margin: 20px 0 10px;
-            padding: 8px 10px;
+            margin: 12px 0 6px;
+            padding: 6px 10px;
             border-radius: 4px;
         }
 
@@ -157,7 +168,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 12px;
-            font-size: 12px;
+            font-size: 11px;
         }
 
         table th {
@@ -165,12 +176,12 @@
             color: #263238;
             font-weight: bold;
             text-align: left;
-            padding: 10px 8px;
+            padding: 8px;
             border: 1px solid #d5e1e5;
         }
 
         table td {
-            padding: 9px 8px;
+            padding: 7px 8px;
             border: 1px solid #d5e1e5;
             color: #334155;
             overflow-wrap: anywhere;
@@ -415,7 +426,7 @@
             }
 
             .info-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .info-item {
@@ -499,7 +510,8 @@
 
         {{-- Patient Information --}}
         <div class="section-title">
-            Patient Information
+            <span>Patient Information</span>
+            <span class="section-date"><strong>Report Date:</strong> {{ now()->format('d M Y') }}</span>
         </div>
 
         <div class="info-grid">
@@ -532,11 +544,6 @@
             <div class="info-item">
                 <strong>Ref. Doctor:</strong>
                 <span>{{ $visit->doctor->name ?? 'Not provided' }}</span>
-            </div>
-
-            <div class="info-item">
-                <strong>Report Date:</strong>
-                <span>{{ now()->format('d M Y') }}</span>
             </div>
 
         </div>

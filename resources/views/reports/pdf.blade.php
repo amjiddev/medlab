@@ -12,7 +12,7 @@
 
         body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 11px;
+            font-size: 10px;
             color: #263238;
             line-height: 1.5;
         }
@@ -52,12 +52,19 @@
 
         .section-title {
             background: #e8f4f5;
-            padding: 8px;
-            font-size: 14px;
+            padding: 6px 8px;
+            font-size: 13px;
             font-weight: bold;
             color: #111827;
-            margin-top: 16px;
-            margin-bottom: 8px;
+            margin-top: 10px;
+            margin-bottom: 6px;
+        }
+
+        .section-title .section-date {
+            float: right;
+            font-size: 10px;
+            font-weight: normal;
+            color: #475569;
         }
 
         table {
@@ -68,7 +75,7 @@
 
         th, td {
             border: 1px solid #d5dfe2;
-            padding: 7px;
+            padding: 6px;
             text-align: left;
         }
 
@@ -84,11 +91,11 @@
         .test-heading {
             color: #111827;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             background: #e8f4f5;
-            padding: 6px 8px;
-            margin-top: 15px;
-            margin-bottom: 7px;
+            padding: 5px 8px;
+            margin-top: 10px;
+            margin-bottom: 6px;
         }
 
         .verified {
@@ -173,6 +180,7 @@
     {{-- Patient Information --}}
     <div class="section-title">
         Patient Information
+        <span class="section-date"><strong>Report Date:</strong> {{ now()->format('d M Y') }}</span>
     </div>
 
     <table class="info-table">
@@ -181,9 +189,6 @@
                 <strong>Patient ID:</strong>
                 {{ $visit->patient->patient_code ?? 'N/A' }}
             </td>
-        </tr>
-
-        <tr>
             <td>
                 <strong>Patient Name:</strong>
                 {{ $visit->patient->name ?? 'N/A' }}
@@ -209,13 +214,6 @@
             <td>
                 <strong>Referring Doctor:</strong>
                 {{ $visit->doctor->name ?? 'Not provided' }}
-            </td>
-        </tr>
-
-        <tr>
-            <td>
-                <strong>Report Date:</strong>
-                {{ now()->format('d M Y') }}
             </td>
         </tr>
     </table>
